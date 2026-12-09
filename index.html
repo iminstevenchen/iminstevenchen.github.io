@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Steven Chen Portfolio</title>
-<meta name="claude:search" content="Personal portfolio of a data science graduate student, with a bento-grid intro, pixel-art avatar, live clock, key figures, filterable project cards for health AI, research and apps, an experience list, education and tools, and contact links. Styled in deep emerald green, silver and dark stone texture with serif capitals and monospace text. Includes a keyboard command palette. A dev portfolio or résumé site.">
+<meta name="claude:search" content="Personal portfolio of a data science graduate student, with a bento-grid intro, an interactive low-poly 3D character, a walking pixel-art sprite that tells fun facts, faint health line art (heartbeat trace, DNA, molecules) in the background, live clock, key figures, filterable project cards for health AI, research and apps, an experience list, education and tools, and contact links. Styled in deep emerald green, silver and dark stone texture with serif capitals and monospace text. Includes a keyboard command palette. A dev portfolio or résumé site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=JetBrains+Mono:wght@400;500;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
@@ -36,6 +36,15 @@ h1,h2,h3{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:800;line-heig
 <body>
 
 <style>
+.bgart{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;color:var(--silver);opacity:.16}
+.bgart svg{width:100%;height:100%;display:block}
+.ecg{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:trace 9s linear infinite}
+@keyframes trace{to{stroke-dashoffset:calc(var(--len) * -1)}}
+:root[data-theme=light] .bgart{opacity:.2}
+</style>
+<div class="bgart" id="bgart" aria-hidden="true"></div>
+
+<style>
 .nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1.5px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px max(5vw,16px)}
 .logo{font:800 20px Cinzel,Georgia,serif;text-decoration:none;display:flex;align-items:center;gap:10px}
@@ -62,7 +71,7 @@ h1,h2,h3{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:800;line-heig
 </header>
 
 <style>
-.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;grid-template-areas:"intro intro face time" "intro intro now now" "stack stack figs figs"}
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;grid-template-areas:"intro intro av av" "intro intro time now" "stack stack figs figs"}
 .tile{background:var(--noise),var(--card);border:1.5px solid var(--line);border-radius:20px;padding:22px;box-shadow:6px 6px 0 var(--sh);position:relative;overflow:hidden}
 .intro{grid-area:intro;display:flex;flex-direction:column;justify-content:space-between;gap:22px;background:var(--noise),radial-gradient(120% 120% at 20% 0%,#2f7a57,#123826 60%,#0a1f16);color:var(--on-acc);border-color:#8d989d}
 .intro::after{content:"";position:absolute;inset:10px;border:1px solid rgba(220,228,232,.35);border-radius:13px;pointer-events:none}
@@ -71,9 +80,13 @@ h1,h2,h3{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:800;line-heig
 .intro em{font:italic 1.25em "Instrument Serif",Georgia,serif;color:#fff}
 .intro .row{display:flex;gap:14px;flex-wrap:wrap;position:relative;z-index:1}
 .intro .lbl{color:#b9c6c2}
-.face{grid-area:face;display:grid;place-items:center;background:var(--noise),var(--sun);cursor:pointer;padding:16px;color:var(--ink);font:inherit}
-.face svg{width:min(150px,80%);height:auto}
-.face .lbl{position:absolute;bottom:10px;left:0;right:0;text-align:center}
+.av{grid-area:av;padding:0;min-height:300px;background:var(--noise),radial-gradient(90% 100% at 50% 100%,color-mix(in srgb,var(--acc) 35%,var(--sun)),var(--sun));cursor:grab;touch-action:pan-y}
+.av:active{cursor:grabbing}
+.av canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.av .lbl{position:absolute;left:18px;top:14px;z-index:1}
+.av .hint{position:absolute;left:18px;bottom:12px;font-size:13px;color:var(--mute);z-index:1}
+.say{position:absolute;right:16px;top:18px;max-width:min(240px,46%);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13.5px;box-shadow:3px 3px 0 var(--sh);z-index:1;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.say.on{opacity:1;transform:none}
 .time{grid-area:time;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
 .clock{font:800 clamp(40px,4.6vw,58px)/1 Cinzel,Georgia,serif;font-variant-numeric:tabular-nums}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3fa877;margin-right:8px;animation:pulse 2s infinite}
@@ -89,8 +102,18 @@ h1,h2,h3{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:800;line-heig
 .figs{grid-area:figs;display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:16px;align-content:center}
 .figs b{display:block;font:800 clamp(30px,3.2vw,42px)/1 Cinzel,Georgia,serif;white-space:nowrap}
 .figs span{font-size:13px;color:var(--mute)}
-@media(max-width:900px){.bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"intro intro" "face time" "now now" "stack stack" "figs figs"}}
-@media(max-width:600px){.bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "face" "time" "now" "figs" "stack";gap:14px}.face{min-height:200px}.tile{box-shadow:4px 4px 0 var(--sh)}}
+@media(max-width:900px){.bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"intro intro" "av av" "time now" "stack stack" "figs figs"}}
+@media(max-width:600px){.bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "av" "time" "now" "figs" "stack";gap:14px}.av{min-height:320px}.tile{box-shadow:4px 4px 0 var(--sh)}}
+.buddy{position:fixed;left:0;bottom:0;z-index:40;width:48px;height:80px;cursor:pointer;background:none;border:0;padding:0;will-change:transform}
+.buddy svg{width:100%;height:100%;display:block;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.35))}
+.buddy.jump svg{animation:hop .45s}
+@keyframes hop{40%{transform:translateY(-26px)}}
+.bub{position:fixed;bottom:92px;left:0;z-index:41;max-width:250px;background:var(--card);color:var(--ink);border:1.5px solid var(--silver);border-radius:14px;padding:10px 14px;font-size:13.5px;box-shadow:3px 3px 0 var(--sh);opacity:0;transition:opacity .2s;pointer-events:none}
+.bub.on{opacity:1}
+.bye{position:fixed;bottom:84px;z-index:42;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--silver);background:var(--card);color:var(--ink);font:700 13px "JetBrains Mono",monospace;cursor:pointer;opacity:0;transition:opacity .2s}
+.bye.on{opacity:1;pointer-events:auto}
+.bye{pointer-events:none}
+.call{position:fixed;right:16px;bottom:16px;z-index:40;display:none}
 </style>
 <main id="top">
 <section class="band"><div class="wrap">
@@ -101,7 +124,11 @@ h1,h2,h3{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:800;line-heig
       <p>Data science student at Vanderbilt and intern at Agentis Longevity. I work on <em>machine learning</em> and patient data systems, alongside research in fNIRS and audiology LLMs.</p>
       <div class="row"><a class="btn" href="#work">See my work ↓</a><a class="btn" href="#contact">Get in touch</a></div>
     </div>
-    <button class="tile face" id="face" aria-label="Pixel avatar, click to change its expression"><svg id="faceSvg" viewBox="0 0 12 12" shape-rendering="crispEdges"></svg><span class="lbl">click me</span></button>
+    <div class="tile av" id="av" role="img" aria-label="3D character of Steven that follows the cursor, spins when dragged and waves when clicked">
+      <span class="lbl">Say hi to 3D me</span>
+      <div class="say" id="say">Hi, I'm Steven. Click me!</div>
+      <span class="hint">Drag to spin · click to wave</span>
+    </div>
     <div class="tile time">
       <span class="lbl">Local time · Nashville</span>
       <div class="clock" id="clock">--:--</div>
@@ -215,7 +242,12 @@ footer{border-top:1.5px solid var(--line);padding:22px max(5vw,16px);display:fle
   <div class="pbox"><input id="pq" placeholder="Type a command or section…" autocomplete="off"><ul class="plist" id="plist" role="listbox"></ul></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<button class="buddy" id="buddy" aria-label="Pixel Steven in a navy shirt, click for a fun fact"><svg id="buddySvg" viewBox="0 0 12 20" shape-rendering="crispEdges"></svg></button>
+<div class="bub" id="bub" role="status"></div>
+<button class="bye" id="bye" aria-label="Send pixel Steven away">×</button>
+<button class="btn call" id="call">Call pixel me back</button>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -228,18 +260,100 @@ try{const t=localStorage.getItem('pf-theme');if(t)root.dataset.theme=t}catch(e){
 const flip=()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('pf-theme',root.dataset.theme)}catch(e){}};
 $('#theme').addEventListener('click',flip);
 
-/* pixel avatar */
-const hair=["...hhhhhh...","..hhhhhhhh..",".hhhhhhhhhh.",".hhsssssshh.",".hssssssssh."];
-const eyes={open:".ssksssskss.",blink:".skksssskks.",wink:".ssksssskks."};
-const mouth={flat:[".ssssssssss.",".sssskkssss.","..ssssssss.."],smile:[".ssssssssss.",".skssssssks.","..skkkkkks.."]};
-const robe=["...gaaaag...","..gaaaaaag.."];
-const moods=[["open","flat"],["open","smile"],["wink","smile"],["blink","flat"]];
-const col={h:'#14201b',k:'#14201b',s:'#f1dcc4',a:'#1d5a40',g:'#b9c2c6'};
-let mood=0;
-const drawFace=m=>{const rows=[...hair,eyes[m[0]],".ssssssssss.",...mouth[m[1]],...robe];let out='';rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.')out+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`}));$('#faceSvg').innerHTML=out};
-drawFace(moods[0]);
-$('#face').addEventListener('click',()=>{mood=(mood+1)%moods.length;drawFace(moods[mood])});
-if(!reduce)setInterval(()=>{const m=moods[mood];drawFace(['blink',m[1]]);setTimeout(()=>drawFace(moods[mood]),160)},4200);
+/* health line-art background */
+const bg=$('#bgart');
+const drawBg=()=>{const W=innerWidth,H=innerHeight;let sd=11;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+ const y0=Math.round(H*.42);let d=`M0 ${y0}`;for(let x=0;x<W;x+=220){d+=` H${x+60} l10 -8 l10 8 H${x+100} l6 10 l10 -70 l10 84 l8 -24 H${x+160} q14 -22 28 0 H${x+220}`}
+ const len=Math.round(W*1.9);let s=`<path class="ecg" style="--len:${len}" d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>`;
+ const helix=(x,y,sc)=>{let a='',b='',rungs='';for(let i=0;i<=40;i++){const t=i/40*Math.PI*4,yy=y+i*4*sc,dx=Math.sin(t)*16*sc;a+=`${i?'L':'M'}${(x+dx).toFixed(1)} ${yy}`;b+=`${i?'L':'M'}${(x-dx).toFixed(1)} ${yy}`;if(i%4===2)rungs+=`<path d="M${(x+dx).toFixed(1)} ${yy}H${(x-dx).toFixed(1)}"/>`}return `<g fill="none" stroke="currentColor" stroke-width="1.6"><path d="${a}"/><path d="${b}"/>${rungs}</g>`};
+ const hexm=(x,y,sc)=>{let g='';const hx=(cx,cy)=>{let p='';for(let k=0;k<6;k++){const an=Math.PI/3*k+Math.PI/6;p+=`${k?'L':'M'}${(cx+Math.cos(an)*18*sc).toFixed(1)} ${(cy+Math.sin(an)*18*sc).toFixed(1)}`}return `<path d="${p}Z"/>`};g+=hx(x,y)+hx(x+31*sc,y+18*sc)+hx(x+31*sc,y-18*sc);return `<g fill="none" stroke="currentColor" stroke-width="1.6">${g}<circle cx="${x+62*sc}" cy="${y+36*sc}" r="${4*sc}" fill="currentColor"/></g>`};
+ const neuro=(x,y,sc)=>{const pts=[...Array(7)].map(()=>[x+(r()-.5)*120*sc,y+(r()-.5)*90*sc]);let g='';pts.forEach((p,i)=>pts.slice(i+1).forEach(q=>{if(Math.hypot(p[0]-q[0],p[1]-q[1])<70*sc)g+=`<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}"/>`}));return `<g stroke="currentColor" stroke-width="1.2">${g}${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${3.5*sc}" fill="currentColor"/>`).join('')}</g>`};
+ const cross=(x,y,sc)=>`<path d="M${x-6*sc} ${y-18*sc}h${12*sc}v${12*sc}h${12*sc}v${12*sc}h${-12*sc}v${12*sc}h${-12*sc}v${-12*sc}h${-12*sc}v${-12*sc}h${12*sc}z" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+ const kinds=[helix,hexm,neuro,cross];const n=Math.max(5,Math.round(W*H/90000));
+ for(let i=0;i<n;i++){const x=(i+.5)/n*W+(r()-.5)*120,y=H*.08+r()*H*.84;if(Math.abs(y-y0)<70)continue;s+=kinds[i%4](x,y,.8+r()*.6)}
+ bg.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${s}</svg>`};
+drawBg();
+let bgT;addEventListener('resize',()=>{clearTimeout(bgT);bgT=setTimeout(drawBg,200)});
+
+/* walking pixel buddy with fun facts */
+const FACTS=["I hold degrees in finance and economics, and now I'm doing data science at Vanderbilt.","My team's SwiftUI app Packmon won the Audience Choice Award at an iOS build camp.","I've led live Python sessions as a Stanford Code in Place section leader.","Four of us built CareLoop, a voice agent for patients after discharge, at HackTN26.","I TA CS/DS 1100 and AI 1010 at Vanderbilt.","I'm learning fMRI and EEG methods in Vanderbilt's NEURDY Lab.","CRC-ORACLE runs on 12,196 synthetic patients, so no real records are involved.","I've modeled burnout risk across 6,000+ medical providers.","Psst: press ⌘K to jump anywhere on this page."];
+const B=$('#buddy'),bub=$('#bub'),bye=$('#bye'),call=$('#call');
+const HEAD=["...hhhhhh...","..kkkhhkkk..","..hhhhhhhh..","..hhhhhhsh..","..ssssssss.."];
+const EYE={o:"..skssssks..",c:"..skksskks.."};
+const BODY=["..ssssssss..","..ssskksss..","...ssssss...","..aawaawaa..",".aaaaaaaaaa.",".aaaawaaaaa.",".sasaaaaasa.",".gaaaawaaas.","..bbbggbbb..","..ppp..ppp.."];
+const LEGS=[["..ppp..ppp..","..ppp..ppp..",".kkkk..kkkk."],["...pp..pp...","..pp....pp..",".kkk....kkk."]];
+const BC={h:'#14181c',k:'#0b0f0e',s:'#f1dcc4',a:'#1f3570',w:'#dfe6f2',g:'#c8d0d4',b:'#7a4b2a',p:'#1a2240'};
+const sprite=(f,blink)=>{const rows=[...HEAD,blink?EYE.c:EYE.o,...BODY,...LEGS[f]];let o='';rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=='.')o+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${BC[c]}"/>`}));$('#buddySvg').innerHTML=o};
+let bx=Math.min(120,innerWidth-80),dir=1,frame=0,state='walk',until=performance.now()+4000,fi=0,blink=false,hidden=false;
+try{hidden=localStorage.getItem('pf-buddy')==='off'}catch(e){}
+const place=()=>{B.style.transform=`translateX(${bx}px) scaleX(${dir})`;const bw=Math.min(250,innerWidth-24);bub.style.left=Math.max(12,Math.min(bx-bw/2+24,innerWidth-bw-12))+'px';bye.style.left=Math.min(bx+44,innerWidth-34)+'px'};
+const say=(txt,ms)=>{bub.textContent=txt;bub.classList.add('on');bye.classList.add('on');clearTimeout(say.h);say.h=setTimeout(()=>{bub.classList.remove('on');bye.classList.remove('on')},ms||4800)};
+const nextFact=()=>{say(FACTS[fi%FACTS.length]);fi++};
+const show=v=>{hidden=!v;[B].forEach(e=>e.style.display=v?'':'none');call.style.display=v?'none':'inline-flex';if(!v){bub.classList.remove('on');bye.classList.remove('on')}try{localStorage.setItem('pf-buddy',v?'on':'off')}catch(e){}};
+B.addEventListener('click',()=>{B.classList.remove('jump');void B.offsetWidth;B.classList.add('jump');state='talk';until=performance.now()+5000;nextFact()});
+bye.addEventListener('click',()=>show(false));call.addEventListener('click',()=>{show(true);say("I'm back! Click me for another fun fact.")});
+show(!hidden);sprite(0,false);place();
+let lastStep=0;
+const walk=now=>{if(!hidden&&!reduce){if(now>until){if(state==='walk'){state='talk';until=now+5200;nextFact()}else{state='walk';until=now+5000+Math.random()*5000;if(Math.random()<.4)dir*=-1}}
+ if(state==='walk'){bx+=dir*0.9;if(bx<4){bx=4;dir=1}if(bx>innerWidth-56){bx=innerWidth-56;dir=-1}if(now-lastStep>170){frame^=1;lastStep=now;sprite(frame,blink)}}
+ place()}requestAnimationFrame(walk)};
+requestAnimationFrame(walk);
+setInterval(()=>{blink=true;sprite(frame,true);setTimeout(()=>{blink=false;sprite(frame,false)},150)},3800);
+if(reduce)setTimeout(()=>say("Click me for fun facts about Steven."),1200);
+else setTimeout(()=>say("Hi! I'm pixel Steven. Click me for fun facts."),1500);
+
+/* 3D avatar */
+const av=$('#av'),sayEl=$('#say');
+const avSay=(t,ms)=>{sayEl.textContent=t;sayEl.classList.add('on');clearTimeout(avSay.h);avSay.h=setTimeout(()=>sayEl.classList.remove('on'),ms||3200)};
+if(window.THREE){try{
+ const T3=THREE,ren=new T3.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));av.appendChild(ren.domElement);
+ const scene=new T3.Scene(),cam=new T3.PerspectiveCamera(30,1,.1,50);cam.position.set(0,2.2,9.4);cam.lookAt(0,1.75,0);
+ scene.add(new T3.HemisphereLight(0xcfe0da,0x0f2a1c,.85));const key=new T3.DirectionalLight(0xffffff,.9);key.position.set(3,5,4);scene.add(key);const rim=new T3.DirectionalLight(0x9fe0c0,.45);rim.position.set(-4,3,-3);scene.add(rim);
+ const M=c=>new T3.MeshStandardMaterial({color:c,flatShading:true,roughness:.7,metalness:.05});
+ const skin=M(0xf1dcc4),hairM=M(0x15181c),sweat=M(0x1c2f63),belt=M(0x7a4b2a),white=M(0xe8edf5),silver=new T3.MeshStandardMaterial({color:0xc8d0d4,metalness:.6,roughness:.35,flatShading:true}),pants=M(0x1a2240),shoe=M(0x0b0f0e),dark=M(0x0b0f0e);
+ const mesh=(g,m,x,y,z)=>{const o=new T3.Mesh(g,m);o.position.set(x||0,y||0,z||0);return o};
+ const root=new T3.Group();scene.add(root);
+ const shadow=new T3.Mesh(new T3.CircleGeometry(.9,32),new T3.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.01;scene.add(shadow);
+ const legL=mesh(new T3.CylinderGeometry(.2,.18,.9,8),pants,-.24,.55),legR=mesh(new T3.CylinderGeometry(.2,.18,.9,8),pants,.24,.55);
+ root.add(legL,legR,mesh(new T3.BoxGeometry(.34,.16,.5),shoe,-.24,.08,.08),mesh(new T3.BoxGeometry(.34,.16,.5),shoe,.24,.08,.08));
+ const torso=mesh(new T3.CylinderGeometry(.5,.58,1.1,10),sweat,0,1.55);root.add(torso);
+ root.add(mesh(new T3.SphereGeometry(.5,10,6,0,Math.PI*2,0,Math.PI/2),sweat,0,2.08));
+ [-1,1].forEach(sd=>{const c=mesh(new T3.BoxGeometry(.24,.06,.2),sweat,sd*.14,2.5,.12);c.rotation.set(-.5,0,sd*-.5);root.add(c)});for(let i=0;i<4;i++)root.add(mesh(new T3.SphereGeometry(.035,6,4),white,0,2.3-i*.26,.52+i*.012));root.add(mesh(new T3.CylinderGeometry(.585,.585,.12,12),belt,0,1.02),mesh(new T3.BoxGeometry(.18,.13,.05),silver,0,1.02,.59));
+ root.add(mesh(new T3.CylinderGeometry(.14,.16,.25,8),skin,0,2.55));
+ const arm=side=>{const g=new T3.Group();g.position.set(side*.62,2.18,0);g.add(mesh(new T3.CylinderGeometry(.16,.14,.56,8),sweat,0,-.28));g.add(mesh(new T3.CylinderGeometry(.165,.165,.1,8),sweat,0,-.58));g.add(mesh(new T3.CylinderGeometry(.11,.1,.36,8),skin,0,-.78));g.add(mesh(new T3.SphereGeometry(.13,8,6),skin,0,-.98));if(side<0){g.add(mesh(new T3.CylinderGeometry(.125,.125,.08,10),silver,0,-.86));const f=mesh(new T3.CylinderGeometry(.07,.07,.03,10),dark,0,-.86,.12);f.rotation.x=Math.PI/2;g.add(f)}g.rotation.z=side*.12;root.add(g);return g};
+ const armL=arm(-1),armR=arm(1);
+ const head=new T3.Group();head.position.set(0,3.05,0);root.add(head);
+ head.add(mesh(new T3.IcosahedronGeometry(.52,2),skin));
+ const hair=mesh(new T3.SphereGeometry(.56,14,10,0,Math.PI*2,0,Math.PI*.52),hairM,0,.06);hair.rotation.x=-.25;head.add(hair);
+ const fr=mesh(new T3.BoxGeometry(.78,.2,.24),hairM,.06,.3,.38);fr.rotation.z=-.12;head.add(fr);for(let i=0;i<9;i++){const tf=mesh(new T3.ConeGeometry(.12,.3,5),hairM,-.32+i*.08,.5+Math.sin(i)*.04,.05+((i*37)%5)*.05);tf.rotation.set(-.6+((i*13)%7)*.1,0,-.5+((i*29)%9)*.1);head.add(tf)}const shades=new T3.Group();shades.position.set(0,.5,.16);shades.rotation.x=-.5;[-1,1].forEach(sd=>{const l=mesh(new T3.SphereGeometry(.13,10,6),dark,sd*.16,0,0);l.scale.set(1,.7,.3);shades.add(l)});shades.add(mesh(new T3.BoxGeometry(.1,.025,.025),silver,0,.02,0));head.add(shades);head.add(mesh(new T3.SphereGeometry(.03,6,4),dark,-.55,-.12,.02));
+ const eyeL=mesh(new T3.SphereGeometry(.055,8,6),dark,-.18,.04,.47),eyeR=mesh(new T3.SphereGeometry(.055,8,6),dark,.18,.04,.47);head.add(eyeL,eyeR);
+ const smile=mesh(new T3.TorusGeometry(.12,.025,6,12,Math.PI),dark,0,-.17,.46);smile.rotation.z=Math.PI;head.add(smile);
+ head.add(mesh(new T3.SphereGeometry(.09,8,6),skin,-.52,0,0),mesh(new T3.SphereGeometry(.09,8,6),skin,.52,0,0));
+ const fit=()=>{const w=av.clientWidth,h=av.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.position.z=w/h<1?12:9.4;cam.updateProjectionMatrix()};
+ const avRO=new ResizeObserver(fit);avRO.observe(av);fit();
+ let mx=0,my=0,spinV=0,yaw=0,dragging=false,moved=0,lx=0,act=null,visible=true;
+ addEventListener('pointermove',e=>{const b=av.getBoundingClientRect();mx=Math.max(-1,Math.min(1,(e.clientX-(b.left+b.width/2))/(innerWidth/2)));my=Math.max(-1,Math.min(1,(e.clientY-(b.top+b.height*.3))/(innerHeight/2)))});
+ av.addEventListener('pointerdown',e=>{dragging=true;moved=0;lx=e.clientX;av.setPointerCapture(e.pointerId)});
+ av.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lx;lx=e.clientX;moved+=Math.abs(dx);yaw+=dx*.012;spinV=dx*.012});
+ av.addEventListener('pointerup',()=>{dragging=false;if(moved<6){const acts=[['wave',"Hey there! Thanks for stopping by."],['jump',"Fun fact: I've studied finance, economics and data science."],['spin',"Wheee! Drag me to spin me yourself."],['wave',"I build health data tools. Check out my work below!"]];const a=acts[Math.floor(Math.random()*acts.length)];act={t:a[0],s:performance.now()};avSay(a[1])}});
+ const avIO=new IntersectionObserver(es=>{visible=es[0].isIntersecting});avIO.observe(av);
+ const clock=new T3.Clock();let blinkAt=2;
+ const loop=()=>{requestAnimationFrame(loop);if(!visible)return;const t=clock.getElapsedTime(),now=performance.now();
+  if(!dragging){spinV*=.92;yaw+=spinV;if(Math.abs(spinV)<.002)yaw+=(0-yaw)*.04}
+  root.rotation.y=yaw;root.position.y=0;root.scale.set(1,1,1);
+  const breathe=reduce?0:Math.sin(t*2)*.02;torso.scale.set(1+breathe,1,1+breathe);
+  head.rotation.y+=((mx*.7)-head.rotation.y)*.08;head.rotation.x+=((my*.35)-head.rotation.x)*.08;
+  armL.rotation.z=-.12-(reduce?0:Math.sin(t*2)*.03);armR.rotation.z=.12+(reduce?0:Math.sin(t*2)*.03);
+  if(act){const p=(now-act.s)/1000;
+   if(act.t==='wave'){if(p<1.8){armR.rotation.z=2.5+Math.sin(p*14)*.35}else act=null}
+   else if(act.t==='jump'){const d=.6;if(p<d){root.position.y=Math.sin(Math.PI*p/d)*.7;armL.rotation.z=-1.2;armR.rotation.z=1.2}else act=null}
+   else if(act.t==='spin'){const d=.9;if(p<d)root.rotation.y=yaw+Math.PI*2*(1-(1-p/d)**3);else act=null}}
+  shadow.scale.setScalar(1-root.position.y*.35);
+  if(t>blinkAt){eyeL.scale.y=eyeR.scale.y=.1;if(t>blinkAt+.12){eyeL.scale.y=eyeR.scale.y=1;blinkAt=t+2.5+Math.random()*3}}
+  ren.render(scene,cam)};
+ loop();setTimeout(()=>avSay("Hi, I'm Steven. Click me!"),800);
+}catch(err){av.insertAdjacentHTML('beforeend','<p style="position:absolute;inset:auto 18px 40px;margin:0">3D view needs WebGL, which this browser has turned off.</p>')}}
+else av.insertAdjacentHTML('beforeend','<p style="position:absolute;inset:auto 18px 40px;margin:0">The 3D view could not load.</p>');
 
 /* clock */
 const tick=()=>{try{$('#clock').textContent=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'}).format(new Date())}catch(e){}};
