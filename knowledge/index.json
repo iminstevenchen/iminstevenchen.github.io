@@ -1,0 +1,140 @@
+{
+ "subjects": [
+  {
+   "id": "ml",
+   "name": "Machine Learning",
+   "glyph": "◆",
+   "blurb": "DS 6310. Building ML from scratch: 26 problems in 7 skills, from a single neuron up to a transformer block, then applying them to health questions.",
+   "concepts": [
+    "Sigmoid & softmax",
+    "Gradient descent",
+    "Cross-entropy",
+    "Backpropagation",
+    "Normalization",
+    "Bias–variance",
+    "Cross-validation",
+    "Self-attention"
+   ],
+   "work": [
+    [
+     "7 ML projects I'm building (planned)",
+     "#mlprojects"
+    ],
+    [
+     "ML algorithms, animated: my study page",
+     "knowledge/ml-animated.html"
+    ],
+    [
+     "Nurse Resiliency: burnout-risk modeling",
+     "https://github.com/iminstevenchen/nurse-resiliency"
+    ],
+    [
+     "Probability & Inference portfolio",
+     "https://github.com/iminstevenchen/probability-and-inference-portfolio-Chen-IMin"
+    ]
+   ],
+   "notes": [
+    "ml-bias-variance.md",
+    "ml-cross-validation.md"
+   ]
+  },
+  {
+   "id": "genai",
+   "name": "Generative AI",
+   "glyph": "✦",
+   "blurb": "How large language models work, and how to build reliable products on top of them with prompting, retrieval and evaluation.",
+   "concepts": [
+    "Transformers",
+    "Self-attention",
+    "Embeddings",
+    "Prompt design",
+    "RAG",
+    "Agents & tools",
+    "LLM evaluation"
+   ],
+   "work": [
+    [
+     "CareLoop: AI voice agent for discharge follow-up",
+     "https://github.com/iminstevenchen/careloop"
+    ],
+    [
+     "Parent Navigator: RAG assistant",
+     "https://github.com/iminstevenchen/Parent-Navigator"
+    ],
+    [
+     "Class readings (papers & books) on my shelf",
+     "#shelf"
+    ]
+   ],
+   "notes": [
+    "genai-attention.md",
+    "genai-rag.md"
+   ]
+  },
+  {
+   "id": "db",
+   "name": "Database Systems",
+   "glyph": "▦",
+   "blurb": "Relational modeling and SQL with MySQL: schemas, normalization, indexing, and transactions that keep data correct.",
+   "concepts": [
+    "ER modeling",
+    "Normalization",
+    "SQL joins",
+    "Indexes",
+    "Transactions",
+    "ACID",
+    "Query plans"
+   ],
+   "work": [],
+   "notes": [
+    "db-normalization.md",
+    "db-transactions.md"
+   ]
+  },
+  {
+   "id": "nosql",
+   "name": "NoSQL",
+   "glyph": "⬡",
+   "blurb": "Choosing the right non-relational store: Redis, MongoDB, Cassandra and Neo4j, and the trade-offs behind each.",
+   "concepts": [
+    "Key-value (Redis)",
+    "Documents (MongoDB)",
+    "Wide-column (Cassandra)",
+    "Graphs (Neo4j)",
+    "CAP theorem",
+    "Sharding",
+    "Replication"
+   ],
+   "work": [],
+   "notes": [
+    "nosql-choosing.md",
+    "nosql-cap.md"
+   ]
+  },
+  {
+   "id": "ethics",
+   "name": "Ethics & Governance",
+   "glyph": "⚖",
+   "blurb": "Fairness, accountability and transparency in data and AI systems, and the frameworks organizations use to govern them.",
+   "concepts": [
+    "Fairness metrics",
+    "Bias audits",
+    "Privacy",
+    "Transparency",
+    "NIST AI RMF",
+    "EU AI Act",
+    "Human oversight"
+   ],
+   "work": [
+    [
+     "Class readings (papers & books) on my shelf",
+     "#shelf"
+    ]
+   ],
+   "notes": [
+    "ethics-fairness.md",
+    "ethics-frameworks.md"
+   ]
+  }
+ ]
+}

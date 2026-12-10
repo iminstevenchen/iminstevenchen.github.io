@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML Algorithms, Animated</title>
+<meta name="claude:search" content="A gallery of animated machine learning cards: nine classic algorithms (Naive Bayes, perceptron, regression, KNN, neural networks, PCA, SVM, gradient descent) plus seven from-scratch skills (prediction, learning from mistakes, complex patterns, healthy training, seeing, reading, context) covering activations, softmax, cross-entropy, backpropagation, weight initialization, normalization, training loops, NLP, positional encoding, attention and transformer blocks. Each card shows the formula, a live canvas animation and a readout. Filter by topic, pause or change speed. Like an animated cheat sheet or visual study guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE: calm field guide, a study companion for DS 6310.
+   IDEA: a plate of specimens, each one alive and running its own rule.
+   PICTURE: the grid of nine live panels is the picture.
+   COLOUR and TYPE: white ground, ink, deep teal + vermilion + amber as the three classes; Libre Caslon titles, Inter text.
+   LAYOUT: modest title and controls, then a full-width grid of equal cards. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--card:light-dark(#fbfcfc,#111b1d);--ink:light-dark(#14161a,#e4ecec);--mute:light-dark(#5d6870,#93a3a8);--rule:light-dark(#e1e5e7,#22312f);--a:light-dark(#0b5d63,#3fb6b0);--b:light-dark(#d9472a,#ff7a5c);--c:light-dark(#b97f00,#f0b23a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;margin:0;text-wrap:balance}
+button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding-bottom:12px}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05}
+.sub{color:var(--mute);max-width:66ch;margin:12px 0 22px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar .sp{flex:1}
+.count{color:var(--mute);font-size:14px;white-space:nowrap}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>Machine learning algorithms, animated</h1>
+  <p class="sub">A growing collection for DS 6310: nine classic algorithms, then seven build-it-yourself skills, from making a prediction to understanding context with a transformer block. Panels run the real math live, so watch the line, the boundary or the gradient move as it works.</p>
+  <div class="bar" id="bar">
+    <button id="play" aria-pressed="false">Pause</button>
+    <button id="speed">Speed 1×</button>
+    <span class="sp"></span>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="bar" id="chips" style="margin-top:10px"></div>
+</div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 16px 14px;display:flex;flex-direction:column}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card h3{font-size:22px;line-height:1.15}
+.tag{font-size:13px;color:var(--mute);white-space:nowrap}
+.eq{min-height:58px;display:flex;flex-direction:column;justify-content:center;overflow-x:auto;overflow-y:hidden;font-size:15px;margin:6px 0 2px}
+.eq .katex-display{margin:.25em 0}
+.fig{position:relative;aspect-ratio:1/1;margin:4px -4px 0}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.ro{font:500 14px/1.4 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 6px;min-height:1.4em}
+.what{color:var(--mute);font-size:15px;margin:0}
+.note{color:var(--mute);font-size:14px;margin:26px 0 0}
+section+section{margin-top:44px}
+.sk{margin-top:30px}.skh{display:flex;align-items:center;gap:10px;font-size:24px;line-height:1.15}.skh span{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--a);color:var(--bg);font:600 15px Inter,system-ui,sans-serif;flex:none}.sk .sec{margin:6px 0 14px}
+h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:30px;line-height:1.1;margin:0}
+.sec{color:var(--mute);margin:8px 0 18px;max-width:72ch}
+.file{margin:2px 0 0;font-size:13px;color:var(--mute)}.file code,.sec code{font-size:13px;overflow-wrap:anywhere}
+#probe{position:absolute;visibility:hidden;pointer-events:none}
+</style>
+<main class="band" style="padding-top:8px"><div class="wrap">
+  <section id="sec1"><h2>Classic algorithms</h2><p class="sec">Nine models you meet in any first ML course, each running its own update rule.</p><div class="grid" id="grid"></div></section>
+  <section id="sec2"><h2>Build it yourself, by skill</h2><p class="sec">Seven skills, each a set of from-scratch problems in the <code>machine-learning-mastery</code> practice repo, grouped by what the technique is for. Each card names its problem and file.</p><div id="grid2"></div></section>
+  <p class="note">Sample data: datasets in the classic cards are synthetic, drawn from a seeded random generator, so each panel replays the same run; the SVM panel uses a linear kernel. In the skills section, the digit and sentiment cards show real outputs of the repo’s reference models; the attention weights, word vectors and loss curves in the diagnostics card are illustrative.</p>
+</div></main>
+<div id="probe"><i style="color:var(--a)"></i><i style="color:var(--b)"></i><i style="color:var(--c)"></i><i style="color:var(--ink)"></i><i style="color:var(--mute)"></i><i style="color:var(--rule)"></i><i style="color:var(--card)"></i></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const TAU=Math.PI*2,R=String.raw;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=r=>Math.sqrt(-2*Math.log(r()||1e-9))*Math.cos(TAU*r());
+const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const lerp=(a,b,f)=>a+(b-a)*f;
+const SQ=[[0,0],[1,0],[1,1],[0,1]];
+
+function box(g,w,h,C,ax=true){const m=14,s=Math.min(w,h)-2*m,ox=(w-s)/2,oy=(h-s)/2;
+  const B={s,ox,oy,X:u=>ox+u*s,Y:v=>oy+(1-v)*s};
+  if(ax){g.strokeStyle=C.mute;g.globalAlpha=.6;g.lineWidth=1;g.beginPath();g.moveTo(ox,oy);g.lineTo(ox,oy+s);g.lineTo(ox+s,oy+s);g.stroke();g.globalAlpha=1}
+  return B}
+function mk(g,x,y,k,C,r=4.4){g.fillStyle=[C.a,C.b,C.c][k];g.strokeStyle=C.card;g.lineWidth=1.2;g.beginPath();
+  if(k===0)g.arc(x,y,r,0,TAU);else if(k===1){g.moveTo(x,y-r*1.25);g.lineTo(x+r*1.15,y+r*.85);g.lineTo(x-r*1.15,y+r*.85);g.closePath()}else g.rect(x-r*.9,y-r*.9,r*1.8,r*1.8);
+  g.fill();g.stroke()}
+function ring(g,x,y,r,col,lw=1.6){g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.arc(x,y,r,0,TAU);g.stroke()}
+function cut(poly,f){const o=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],fa=f(a),fb=f(b);
+  if(fa>=0)o.push(a);if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);o.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}}return o}
+function poly(g,B,p,col,al){if(p.length<3)return;g.globalAlpha=al;g.fillStyle=col;g.beginPath();p.forEach(([u,v],i)=>i?g.lineTo(B.X(u),B.Y(v)):g.moveTo(B.X(u),B.Y(v)));g.closePath();g.fill();g.globalAlpha=1}
+function halves(g,B,f,C){poly(g,B,cut(SQ,f),C.a,.1);poly(g,B,cut(SQ,p=>-f(p)),C.b,.1)}
+function line(g,B,f,col,lw=2,dash=[]){const o=[];for(let i=0;i<4;i++){const a=SQ[i],b=SQ[(i+1)%4],fa=f(a),fb=f(b);if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);o.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}}
+  if(o.length<2)return;g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash);g.beginPath();g.moveTo(B.X(o[0][0]),B.Y(o[0][1]));g.lineTo(B.X(o[1][0]),B.Y(o[1][1]));g.stroke();g.setLineDash([])}
+function arrow(g,x1,y1,x2,y2,col,lw=2.4){const a=Math.atan2(y2-y1,x2-x1),hd=9;g.strokeStyle=g.fillStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-hd*Math.cos(a-.42),y2-hd*Math.sin(a-.42));g.lineTo(x2-hd*Math.cos(a+.42),y2-hd*Math.sin(a+.42));g.closePath();g.fill()}
+const SHAPE=['circles','triangles','squares'];
+
+const A=[
+/* ---------- Naive Bayes ---------- */
+(()=>{const L=[[.8,.3],[.35,.7],[.9,.2],[.6,.45]],post=[[.5,.5]];
+  for(const l of L){const p=post[post.length-1],a=p[0]*l[0],b=p[1]*l[1];post.push([a/(a+b),b/(a+b)])}
+  return{name:'Naive Bayes',fam:'Classification',tex:[R`P(c\mid x)=\frac{P(c)\,\prod_{i=1}^{n}P(x_i\mid c)}{P(x)}`],
+  what:'Features are assumed independent given the class, so each observed feature simply multiplies in its likelihood and the posterior shifts.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C,false),s=B.s,per=4*1.3+2.2,tt=T%per,j=Math.min(4,Math.floor(tt/1.3)),f=j<4?ease((tt-j*1.3)/.7):0;
+    const yN=[B.ox+s/2,B.oy+s*.16],r=s*.065,kids=L.map((_,i)=>[B.ox+s*(.16+.68*i/3),B.oy+s*.5]);
+    kids.forEach((k,i)=>{const on=i<j||(i===j&&j<4);g.strokeStyle=on&&i===j?C.b:C.mute;g.lineWidth=on&&i===j?2.6:1.2;g.globalAlpha=on?1:.5;g.beginPath();g.moveTo(yN[0],yN[1]+r);g.lineTo(k[0],k[1]-r);g.stroke();g.globalAlpha=1});
+    g.fillStyle=C.a;g.beginPath();g.arc(yN[0],yN[1],r,0,TAU);g.fill();
+    g.font=`600 ${Math.round(r*.9)}px Inter,system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=C.card;g.fillText('c',yN[0],yN[1]);
+    kids.forEach((k,i)=>{const seen=i<j||(i===j&&f>.5);g.fillStyle=seen?C.c:C.card;g.strokeStyle=C.c;g.lineWidth=1.6;g.beginPath();g.arc(k[0],k[1],r,0,TAU);g.fill();g.stroke();
+      g.fillStyle=seen?C.card:C.ink;g.fillText('x'+'₁₂₃₄'[i],k[0],k[1])});
+    const p=j<4?[lerp(post[j][0],post[j+1][0],f),lerp(post[j][1],post[j+1][1],f)]:post[4];
+    const bx=B.ox+s*.14,bw=s*.7,lab=['c₁','c₂'];g.font=`500 ${Math.max(12,Math.round(s*.042))}px Inter,system-ui`;
+    p.forEach((v,i)=>{const y=B.oy+s*(.74+i*.13),bh=s*.07;g.fillStyle=C.rule;g.fillRect(bx,y-bh/2,bw,bh);g.fillStyle=i?C.b:C.a;g.fillRect(bx,y-bh/2,bw*v,bh);
+      g.fillStyle=C.ink;g.textAlign='right';g.fillText(lab[i],bx-8,y);g.textAlign='left';g.fillText(v.toFixed(2),bx+bw+6,y)});
+    return `observed ${Math.min(j+(f>.5?1:0),4)} of 4 features · P(c₁|x) = ${p[0].toFixed(2)}`}}})(),
+/* ---------- Perceptron ---------- */
+(()=>{const r=rng(7),pts=[];while(pts.length<28){const k=pts.length%2,u=(k?.33:.67)+gauss(r)*.12,v=(k?.67:.33)+gauss(r)*.12,d=u-v;
+    if(u<.05||u>.95||v<.05||v>.95||(k===0&&d<.07)||(k===1&&d>-.07))continue;pts.push([u,v,k])}
+  let w=[-.5,.8,.15];const st=[w.slice()],hit=[-1],sc=(w,p)=>w[0]*(p[0]-.5)+w[1]*(p[1]-.5)+w[2];
+  for(let e=0;e<60&&st.length<26;e++){let errs=0;pts.forEach((p,i)=>{const y=p[2]?-1:1;if(y*sc(w,p)<=0&&st.length<26){w=[w[0]+y*(p[0]-.5),w[1]+y*(p[1]-.5),w[2]+y];st.push(w.slice());hit.push(i);errs++}});if(!errs)break}
+  const S=st.length,D=.9;
+  return{name:'Perceptron',fam:'Classification',tex:[R`f(x)=\operatorname{sign}\Big(\sum_{i=1}^{n}w_i x_i+w_0\Big)`,R`w\leftarrow w+\eta\,y_i x_i\ \text{ if } y_i f(x_i)\le 0`],
+  what:'Each time a point lands on the wrong side (ringed), the weights take a step toward it and the boundary swings. It stops once every point is correct.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C),per=(S-1)*D+2.5,tt=T%per;let k=Math.floor(tt/D),f=ease((tt-k*D)/.6);if(k>=S-1){k=S-1;f=0}
+    const a=st[k],b=st[Math.min(k+1,S-1)],ww=a.map((x,i)=>lerp(x,b[i],f)),F=p=>sc(ww,p);
+    halves(g,B,F,C);line(g,B,F,C.ink,2);let mis=0;
+    pts.forEach(p=>{mk(g,B.X(p[0]),B.Y(p[1]),p[2],C);if((p[2]?-1:1)*F(p)<=0)mis++});
+    if(k<S-1){const q=pts[hit[k+1]];ring(g,B.X(q[0]),B.Y(q[1]),11,C.ink,2)}
+    return k<S-1?`update ${k+1} of ${S-1} · ${mis} misclassified`:`converged after ${S-1} updates · 0 misclassified`}}})(),
+/* ---------- Linear regression ---------- */
+(()=>{const r=rng(3),pts=[];for(let i=0;i<24;i++){const u=.06+.88*i/23+(r()-.5)*.03;pts.push([u,.18+.6*u+gauss(r)*.06])}
+  let m=-.2,c=.8;const tr=[];const mse=(m,c)=>pts.reduce((s,p)=>s+(p[1]-m*p[0]-c)**2,0)/pts.length;
+  for(let i=0;i<300;i++){tr.push([m,c]);let gm=0,gc=0;pts.forEach(p=>{const e=m*p[0]+c-p[1];gm+=e*p[0];gc+=e});m-=.55*gm*2/pts.length;c-=.55*gc*2/pts.length}
+  return{name:'Linear Regression',fam:'Regression',tex:[R`f(x)=\sum_{i=1}^{n}w_i x_i+b`,R`\text{MSE}=\tfrac{1}{m}\sum_{j}\big(y_j-f(x_j)\big)^2`],
+  what:'Gradient descent tilts and lifts the line to shrink the squared residuals, the thin vertical lines, until the error stops falling.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C),tt=T%9,s=Math.min(1,tt/7),it=Math.floor((1-(1-s)**3)*299),[mm,cc]=tr[it];
+    g.strokeStyle=C.mute;g.globalAlpha=.55;g.lineWidth=1;pts.forEach(p=>{g.beginPath();g.moveTo(B.X(p[0]),B.Y(p[1]));g.lineTo(B.X(p[0]),B.Y(mm*p[0]+cc));g.stroke()});g.globalAlpha=1;
+    line(g,B,p=>mm*p[0]+cc-p[1],C.b,2.4);pts.forEach(p=>mk(g,B.X(p[0]),B.Y(p[1]),0,C));
+    return `iteration ${it} · MSE ${mse(mm,cc).toFixed(4)}`}}})(),
+/* ---------- KNN ---------- */
+(()=>{const r=rng(5),cen=[[.3,.66],[.7,.66],[.5,.28]],pts=[];for(let i=0;i<54;i++){const k=i%3;pts.push([cen[k][0]+gauss(r)*.11,cen[k][1]+gauss(r)*.1,k])}
+  const K=5,near=q=>pts.map(p=>[Math.hypot(p[0]-q[0],p[1]-q[1]),p]).sort((a,b)=>a[0]-b[0]).slice(0,K);
+  const vote=nb=>{const c=[0,0,0];nb.forEach(n=>c[n[1][2]]++);return[c,c.indexOf(Math.max(...c))]};
+  const N=34,grid=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++)grid.push([i,j,vote(near([(i+.5)/N,(j+.5)/N]))[1]]);
+  return{name:'K Nearest Neighbors',fam:'Classification',tex:[R`D(x,x_j)=\sqrt{\sum_{k=1}^{d}\left(x_k-x_{jk}\right)^2}`,R`\hat y=\operatorname{mode}\{y_j : x_j\in N_k(x)\}`],
+  what:'The query point (large, outlined) has no model behind it: it measures distances, takes its 5 closest neighbors and adopts their majority class.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C),cs=B.s/N;grid.forEach(([i,j,k])=>{g.globalAlpha=.08;g.fillStyle=[C.a,C.b,C.c][k];g.fillRect(B.X(i/N),B.Y((j+1)/N),cs+.5,cs+.5)});g.globalAlpha=1;
+    const q=[.5+.3*Math.sin(T*.45),.5+.27*Math.sin(T*.62+1)],nb=near(q),[cnt,cl]=vote(nb),qx=B.X(q[0]),qy=B.Y(q[1]);
+    g.strokeStyle=C.ink;g.lineWidth=1;g.globalAlpha=.55;nb.forEach(n=>{g.beginPath();g.moveTo(qx,qy);g.lineTo(B.X(n[1][0]),B.Y(n[1][1]));g.stroke()});g.globalAlpha=1;
+    g.setLineDash([4,4]);ring(g,qx,qy,nb[K-1][0]*B.s+6,C.mute,1.2);g.setLineDash([]);
+    pts.forEach(p=>mk(g,B.X(p[0]),B.Y(p[1]),p[2],C));mk(g,qx,qy,cl,C,8);ring(g,qx,qy,11,C.ink,2);
+    return `k = 5 · votes ${cnt.join(' / ')} → ${SHAPE[cl]}`}}})(),
+/* ---------- Neural network ---------- */
+(()=>{const r=rng(9),Ls=[3,4,4,1],W=[];for(let l=0;l<3;l++){W.push([]);for(let i=0;i<Ls[l];i++)for(let j=0;j<Ls[l+1];j++)W[l].push([i,j,r()*2-1,r()*TAU])}
+  return{name:'Neural Networks',fam:'Neural',tex:[R`f(x)=\sigma\Big(w_0+\sum_{i=1}^{n}w_i x_i\Big)`,R`w\leftarrow w-\eta\,\frac{\partial \mathcal L}{\partial w}`],
+  what:'Signals flow forward (amber) to make a prediction, then the error flows back (vermilion) and every weight shifts. Teal edges are positive weights, vermilion negative.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C,false),s=B.s,nd=Ls.map((n,l)=>Array.from({length:n},(_,i)=>[B.ox+s*(.1+.8*l/3),B.oy+s*(.5+(i-(n-1)/2)*.21)])),nr=s*.048;
+    const tt=T%4.4,fw=tt<2.2,p=fw?tt/2.2*3:(tt-2.2)/2.2*3;
+    W.forEach((E,l)=>E.forEach(([i,j,b,ph])=>{const wt=b+.35*Math.sin(T*.5+ph),A=nd[l][i],Bn=nd[l+1][j];g.strokeStyle=wt>=0?C.a:C.b;g.globalAlpha=.25+.45*Math.min(1,Math.abs(wt));g.lineWidth=.6+2.2*Math.abs(wt);
+      g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(Bn[0],Bn[1]);g.stroke();g.globalAlpha=1;
+      const q=fw?p-l:p-(2-l);if(q>0&&q<1){const f=fw?q:1-q;g.fillStyle=fw?C.c:C.b;g.beginPath();g.arc(lerp(A[0],Bn[0],f),lerp(A[1],Bn[1],f),2.6,0,TAU);g.fill()}}));
+    nd.forEach((col,l)=>col.forEach(([x,y])=>{const lit=fw?Math.min(1,Math.max(0,p-l+1)):1;g.fillStyle=l===0?C.a:l===3?C.b:C.card;g.strokeStyle=l===3?C.b:C.a;g.lineWidth=1.8;
+      g.beginPath();g.arc(x,y,nr,0,TAU);g.fill();g.stroke();if(l===1||l===2){g.globalAlpha=.15+.55*lit;g.fillStyle=C.a;g.beginPath();g.arc(x,y,nr*.62,0,TAU);g.fill();g.globalAlpha=1}}));
+    g.font=`500 ${Math.max(12,Math.round(s*.04))}px Inter,system-ui`;g.fillStyle=C.mute;g.textAlign='center';g.textBaseline='top';
+    ['input','hidden','hidden','output'].forEach((t,l)=>g.fillText(t,nd[l][0][0],B.oy+s*.9));
+    return `pass ${Math.floor(T/4.4)+1} · ${fw?'forward pass':'backpropagation'}`}}})(),
+/* ---------- PCA ---------- */
+(()=>{const r=rng(4),pts=[],an=.55;for(let i=0;i<110;i++){const a=gauss(r)*.17,b=gauss(r)*.05;pts.push([.5+a*Math.cos(an)-b*Math.sin(an),.5+a*Math.sin(an)+b*Math.cos(an)])}
+  const n=pts.length,mx=pts.reduce((s,p)=>s+p[0],0)/n,my=pts.reduce((s,p)=>s+p[1],0)/n;let sxx=0,syy=0,sxy=0;pts.forEach(([x,y])=>{sxx+=(x-mx)**2;syy+=(y-my)**2;sxy+=(x-mx)*(y-my)});sxx/=n;syy/=n;sxy/=n;
+  const tr=sxx+syy,dsc=Math.sqrt((sxx-syy)**2+4*sxy*sxy),l1=(tr+dsc)/2,l2=(tr-dsc)/2,th=.5*Math.atan2(2*sxy,sxx-syy);
+  const vr=t=>{const c=Math.cos(t),s=Math.sin(t);return sxx*c*c+2*sxy*c*s+syy*s*s};
+  return{name:'Principal Components',fam:'Unsupervised',tex:[R`\Sigma v=\lambda v`,R`z=v^{\top}(x-\bar x)`],
+  what:'A candidate axis rotates and every point drops onto it. The direction where the projected points spread out most is the first principal component.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C),tt=T%10,sw=ease(Math.min(1,tt/6)),t=th-Math.PI/2*(1-sw),c=Math.cos(t),sn=Math.sin(t),pct=vr(t)/tr*100;
+    line(g,B,p=>-(p[0]-mx)*sn+(p[1]-my)*c,C.mute,1.2,[5,4]);
+    pts.forEach(([x,y])=>{const d=(x-mx)*c+(y-my)*sn,fx=mx+d*c,fy=my+d*sn;g.strokeStyle=C.mute;g.globalAlpha=.3;g.lineWidth=1;g.beginPath();g.moveTo(B.X(x),B.Y(y));g.lineTo(B.X(fx),B.Y(fy));g.stroke();g.globalAlpha=1;
+      g.fillStyle=C.b;g.beginPath();g.arc(B.X(fx),B.Y(fy),1.8,0,TAU);g.fill()});
+    pts.forEach(p=>mk(g,B.X(p[0]),B.Y(p[1]),0,C,3.3));
+    const fin=ease((tt-6.3)/1.2);if(fin>0){g.globalAlpha=fin;const k=2.3;
+      arrow(g,B.X(mx),B.Y(my),B.X(mx+Math.cos(th)*Math.sqrt(l1)*k),B.Y(my+Math.sin(th)*Math.sqrt(l1)*k),C.b,2.6);
+      arrow(g,B.X(mx),B.Y(my),B.X(mx-Math.sin(th)*Math.sqrt(l2)*k*1.4),B.Y(my+Math.cos(th)*Math.sqrt(l2)*k*1.4),C.c,2.6);g.globalAlpha=1}
+    return tt<6.3?`axis at ${Math.round(((t*180/Math.PI)%180+180)%180)}° · captures ${pct.toFixed(0)}% of variance`:`PC1 (vermilion) captures ${(l1/tr*100).toFixed(0)}% · PC2 (amber) ${(l2/tr*100).toFixed(0)}%`}}})(),
+/* ---------- SVM ---------- */
+(()=>{const r=rng(11),pts=[],ph=-.75,cnt=[0,0];while(cnt[0]+cnt[1]<30){const u=.06+.88*r(),v=.06+.88*r(),d=Math.cos(ph)*(u-.5)+Math.sin(ph)*(v-.5);if(Math.abs(d)<.085)continue;const k=d>0?0:1;if(cnt[k]>=15)continue;cnt[k]++;pts.push([u,v,k])}
+  const ext=t=>{const c=Math.cos(t),s=Math.sin(t);let mp=1e9,mn=-1e9;pts.forEach(p=>{const z=c*p[0]+s*p[1];if(p[2]===0)mp=Math.min(mp,z);else mn=Math.max(mn,z)});return[mp,mn]};
+  let bt=0,bm=-1e9;for(let i=0;i<2880;i++){const t=i/2880*TAU,[a,b]=ext(t);if((a-b)/2>bm){bm=(a-b)/2;bt=t}}
+  return{name:'Support Vector Machines',fam:'Classification',tex:[R`f(x)=\operatorname{sign}\Big(\sum_{i}\alpha_i y_i K(x_i,x)+b\Big)`,R`\text{margin}=\frac{2}{\lVert w\rVert}`],
+  what:'Many lines separate the classes; the SVM keeps the one with the widest empty street (dashed). Only the ringed support vectors decide where it sits.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C),tt=T%11,s=Math.min(tt,8),t=bt+1.1*Math.exp(-.35*s)*Math.cos(1.4*s)*(1-ease(s/8)),c=Math.cos(t),sn=Math.sin(t),[mp,mn]=ext(t),m=(mp-mn)/2,mid=(mp+mn)/2,F=p=>c*p[0]+sn*p[1]-mid;
+    halves(g,B,F,C);if(m>0){line(g,B,p=>F(p)-m,C.a,1.4,[6,5]);line(g,B,p=>F(p)+m,C.b,1.4,[6,5])}line(g,B,F,C.ink,2.2);let sv=0;
+    pts.forEach(p=>{mk(g,B.X(p[0]),B.Y(p[1]),p[2],C);const z=c*p[0]+sn*p[1];if(m>0&&(Math.abs(z-mp)<1e-9&&p[2]===0||Math.abs(z-mn)<1e-9&&p[2]===1)){ring(g,B.X(p[0]),B.Y(p[1]),10,C.ink,2);sv++}});
+    return m>0?`margin ${(2*m).toFixed(3)} of best ${(2*bm).toFixed(3)} · ${sv} support vectors`:'this line does not separate the classes'}}})(),
+/* ---------- Gradient descent ---------- */
+(()=>{const cx=.62,cy=.4,al=.6,a=1,b=9,ca=Math.cos(al),sa=Math.sin(al);
+  const uv=p=>{const x=p[0]-cx,y=p[1]-cy;return[ca*x+sa*y,-sa*x+ca*y]},J=p=>{const[u,v]=uv(p);return .5*(a*u*u+b*v*v)},
+    gr=p=>{const[u,v]=uv(p),gu=a*u,gv=b*v;return[ca*gu-sa*gv,sa*gu+ca*gv]};
+  let p=[.1,.86];const path=[p];for(let i=0;i<32;i++){const d=gr(p);p=[p[0]-.2*d[0],p[1]-.2*d[1]];path.push(p)}
+  const f0=J(path[0]),lev=[1.4,1,.6,.35,.2,.1,.05,.02,.007].map(x=>x*f0),D=.3,S=path.length;
+  return{name:'Gradient Descent',fam:'Optimization',tex:[R`\theta_{t+1}=\theta_t-\eta\,\nabla_{\theta}J(\theta_t)`],
+  what:'Each step moves against the gradient, at right angles to the contour lines. On a stretched bowl a large learning rate zig-zags across the valley on its way down.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C);g.save();g.beginPath();g.rect(B.ox,B.oy,B.s,B.s);g.clip();
+    lev.forEach((L,i)=>{g.strokeStyle=C.a;g.globalAlpha=.25+.05*i;g.lineWidth=1.2;g.beginPath();g.ellipse(B.X(cx),B.Y(cy),Math.sqrt(2*L/a)*B.s,Math.sqrt(2*L/b)*B.s,-al,0,TAU);g.stroke()});g.globalAlpha=1;g.restore();
+    const per=(S-1)*D+2.5,tt=T%per;let k=Math.floor(tt/D),f=ease((tt-k*D)/(D*.8));if(k>=S-1){k=S-1;f=0}
+    const cur=k<S-1?[lerp(path[k][0],path[k+1][0],f),lerp(path[k][1],path[k+1][1],f)]:path[S-1];
+    g.strokeStyle=C.b;g.lineWidth=1.8;g.beginPath();g.moveTo(B.X(path[0][0]),B.Y(path[0][1]));for(let i=1;i<=k;i++)g.lineTo(B.X(path[i][0]),B.Y(path[i][1]));g.lineTo(B.X(cur[0]),B.Y(cur[1]));g.stroke();
+    g.fillStyle=C.b;for(let i=0;i<=k;i++){g.beginPath();g.arc(B.X(path[i][0]),B.Y(path[i][1]),2.4,0,TAU);g.fill()}
+    g.strokeStyle=C.ink;g.lineWidth=1.6;const mx=B.X(cx),my=B.Y(cy);g.beginPath();g.moveTo(mx-5,my-5);g.lineTo(mx+5,my+5);g.moveTo(mx+5,my-5);g.lineTo(mx-5,my+5);g.stroke();
+    mk(g,B.X(cur[0]),B.Y(cur[1]),1,C,6.5);
+    return `step ${k} of ${S-1} · J(θ) = ${J(cur).toFixed(4)} · η = 0.2`}}})(),
+/* ---------- Logistic regression ---------- */
+(()=>{const r=rng(21),xs=[];for(let i=0;i<28;i++){const k=i%2;xs.push([(k?1.1:-1.3)+gauss(r)*.85,k])}
+  let w=.15,b=-1.6;const tr=[],ll=(w,b)=>-xs.reduce((s,[x,y])=>{const p=1/(1+Math.exp(-(w*x+b)));return s+(y?Math.log(p):Math.log(1-p))},0)/xs.length;
+  for(let i=0;i<400;i++){tr.push([w,b]);let gw=0,gb=0;xs.forEach(([x,y])=>{const e=1/(1+Math.exp(-(w*x+b)))-y;gw+=e*x;gb+=e});w-=.6*gw/xs.length;b-=.6*gb/xs.length}
+  const U=x=>(x+4)/8,V=y=>(y+.15)/1.3;
+  return{name:'Logistic Regression',fam:'Classification',tex:[R`P(y=1\mid x)=\frac{1}{1+e^{-(w^{\top}x+b)}}`,R`\log\frac{P(y=1\mid x)}{1-P(y=1\mid x)}=w^{\top}x+b`],
+  what:'The S-curve turns a linear score into a probability. Training steepens and shifts it until the 0.5 crossing (dashed) splits the two classes.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C),tt=T%9,s=Math.min(1,tt/7),it=Math.floor((1-(1-s)**3)*399),[ww,bb]=tr[it];
+    g.setLineDash([4,4]);g.strokeStyle=C.mute;g.lineWidth=1;[0,.5,1].forEach(y=>{g.beginPath();g.moveTo(B.ox,B.Y(V(y)));g.lineTo(B.ox+B.s,B.Y(V(y)));g.stroke()});
+    const xb=-bb/ww;if(xb>-4&&xb<4){g.strokeStyle=C.ink;g.lineWidth=1.3;g.beginPath();g.moveTo(B.X(U(xb)),B.Y(V(-.1)));g.lineTo(B.X(U(xb)),B.Y(V(1.1)));g.stroke()}g.setLineDash([]);
+    g.strokeStyle=C.a;g.lineWidth=2.6;g.beginPath();for(let i=0;i<=120;i++){const x=-4+8*i/120,y=1/(1+Math.exp(-(ww*x+bb)));i?g.lineTo(B.X(U(x)),B.Y(V(y))):g.moveTo(B.X(U(x)),B.Y(V(y)))}g.stroke();
+    xs.forEach(([x,y])=>mk(g,B.X(U(x)),B.Y(V(y)),y?1:0,C,4.6));
+    g.font='500 12px Inter,system-ui';g.fillStyle=C.mute;g.textAlign='left';g.textBaseline='bottom';['0','0.5','1'].forEach((t,i)=>g.fillText(t,B.ox+4,B.Y(V(i/2))-3));
+    return `iteration ${it} · log-loss ${ll(ww,bb).toFixed(3)} · boundary x = ${xb.toFixed(2)}`}}})()
+];
+
+const DG={"acc":0.964,"digits":[{"y":0,"px":[0,0,9,15,5,0,0,0,0,3,15,15,16,4,0,0,0,10,14,0,9,14,0,0,0,8,12,0,0,12,5,0,0,8,8,0,0,10,8,0,0,5,14,0,0,12,8,0,0,0,16,7,12,16,4,0,0,0,9,16,15,7,0,0],"p":[0.999,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"y":1,"px":[0,0,7,10,0,0,0,0,0,0,9,16,0,0,0,0,0,0,6,16,5,0,0,0,0,0,9,16,9,0,0,0,0,0,0,6,14,1,0,0,0,0,0,2,16,4,0,0,0,0,1,4,14,12,4,1,0,0,7,16,16,16,16,5],"p":[0.0,0.96,0.01,0.002,0.0,0.004,0.007,0.0,0.016,0.0]},{"y":2,"px":[0,1,15,15,2,0,0,0,0,7,14,13,9,0,0,0,0,9,9,6,13,0,0,0,0,1,0,8,12,0,0,0,0,0,0,8,12,0,0,0,0,0,0,11,6,0,0,0,0,0,7,16,16,16,7,0,0,0,16,15,12,12,3,0],"p":[0.0,0.0,0.994,0.005,0.0,0.0,0.0,0.0,0.0,0.0]},{"y":3,"px":[0,0,6,14,16,16,2,0,0,5,16,13,11,16,0,0,0,0,7,2,15,12,0,0,0,0,0,7,16,13,1,0,0,0,0,0,6,15,10,0,0,0,0,0,0,15,9,0,0,0,3,11,8,16,6,0,0,0,7,16,16,8,0,0],"p":[0.0,0.0,0.0,0.985,0.0,0.001,0.0,0.0,0.0,0.014]},{"y":4,"px":[0,0,0,1,14,5,0,0,0,0,0,11,11,0,0,0,0,0,9,12,1,0,0,0,0,5,15,1,0,2,4,0,0,14,7,0,0,13,10,0,0,15,16,16,16,16,5,0,0,3,8,8,15,10,0,0,0,0,0,3,15,2,0,0],"p":[0.005,0.0,0.0,0.0,0.981,0.0,0.014,0.0,0.0,0.0]},{"y":5,"px":[0,2,16,16,16,16,3,0,0,1,16,13,6,4,0,0,0,9,16,3,0,0,0,0,0,9,16,13,7,0,0,0,0,3,11,13,16,9,0,0,0,0,0,0,7,16,1,0,0,2,11,5,12,14,0,0,0,3,16,16,16,5,0,0],"p":[0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0]},{"y":6,"px":[0,0,4,14,6,0,0,0,0,0,10,15,2,0,0,0,0,0,16,11,0,0,0,0,0,0,13,11,0,0,0,0,0,3,16,12,8,3,0,0,0,2,16,14,8,12,9,0,0,0,16,13,4,12,12,0,0,0,6,15,16,12,1,0],"p":[0.001,0.0,0.0,0.0,0.0,0.0,0.997,0.0,0.002,0.0]},{"y":7,"px":[0,0,2,13,16,9,0,0,0,0,12,12,7,16,3,0,0,1,14,3,0,16,4,0,0,0,0,4,10,16,6,0,0,0,0,13,16,16,9,0,0,0,0,5,13,1,0,0,0,0,0,11,9,0,0,0,0,0,1,16,4,0,0,0],"p":[0.0,0.0,0.0,0.001,0.001,0.0,0.0,0.953,0.002,0.043]},{"y":8,"px":[0,0,3,10,14,3,0,0,0,8,16,11,10,13,0,0,0,7,14,0,1,15,2,0,0,2,16,9,16,16,1,0,0,0,12,16,15,15,2,0,0,0,12,10,0,8,8,0,0,0,9,12,4,7,12,0,0,0,2,11,16,16,9,0],"p":[0.003,0.001,0.006,0.003,0.0,0.001,0.016,0.002,0.848,0.121]},{"y":9,"px":[0,0,3,12,5,0,0,0,0,1,15,14,16,6,0,0,0,6,16,0,6,16,6,0,0,5,16,11,14,16,4,0,0,0,8,10,12,16,0,0,0,0,1,1,7,15,1,0,0,0,8,10,10,16,2,0,0,0,2,13,14,7,0,0],"p":[0.015,0.004,0.0,0.001,0.002,0.005,0.001,0.001,0.141,0.831]},{"y":8,"px":[0,0,2,8,7,0,0,0,0,0,6,15,16,2,0,0,0,6,15,11,16,4,0,0,0,5,16,10,16,1,0,0,0,2,15,16,13,0,0,0,0,0,2,16,12,9,3,0,0,0,4,14,0,12,14,1,0,0,1,12,10,7,0,0],"p":[0.0,0.866,0.0,0.0,0.006,0.0,0.06,0.0,0.067,0.0]}],"sent":[{"t":["i","loved","this","movie"],"ids":[5,19,23,6],"c":[1.675,6.94,0.491,-1.361],"b":0.063,"p":1.0,"p2":1.0},{"t":["terrible","acting","and","a","weak","story"],"ids":[22,13,2,4,24,12],"c":[-5.115,0.334,0.397,-3.58,-4.05,1.578],"b":0.063,"p":0.0,"p2":0.0},{"t":["a","brilliant","and","wonderful","story"],"ids":[4,15,2,25,12],"c":[-4.296,4.137,0.477,6.343,1.894],"b":0.063,"p":1.0,"p2":1.0},{"t":["boring","and","terrible"],"ids":[7,2,22],"c":[-6.873,0.795,-10.23],"b":0.063,"p":0.0,"p2":0.0},{"t":["the","story","was","great","but","the","music","was","awful"],"ids":[3,12,1,10,1,3,20,1,14],"c":[1.451,1.052,-0.417,2.654,-0.417,1.451,-0.266,-0.417,-2.725],"b":0.063,"p":0.919,"p2":0.919}]};
+/* ---------- roadmap helpers ---------- */
+function txt(g,s,x,y,col,sz=12,al='center',bl='middle',wt=500){g.font=`${wt} ${sz}px Inter,system-ui,sans-serif`;g.fillStyle=col;g.textAlign=al;g.textBaseline=bl;g.fillText(s,x,y)}
+function plot(B,x0,y0,x1,y1,xr,yr){const L=B.ox+x0*B.s,Rr=B.ox+x1*B.s,Tp=B.oy+y0*B.s,Bo=B.oy+y1*B.s;
+  return{L,R:Rr,T:Tp,B:Bo,X:x=>L+(x-xr[0])/(xr[1]-xr[0])*(Rr-L),Y:y=>Bo-(y-yr[0])/(yr[1]-yr[0])*(Bo-Tp),xr,yr}}
+function clipP(g,P){g.save();g.beginPath();g.rect(P.L-2,P.T-2,P.R-P.L+4,P.B-P.T+4);g.clip()}
+function frameP(g,P,C,x0=true){g.strokeStyle=C.mute;g.globalAlpha=.6;g.lineWidth=1;g.beginPath();
+  const zy=P.yr[0]<=0&&P.yr[1]>=0?P.Y(0):P.B;g.moveTo(P.L,zy);g.lineTo(P.R,zy);
+  if(x0&&P.xr[0]<=0&&P.xr[1]>=0){g.moveTo(P.X(0),P.T);g.lineTo(P.X(0),P.B)}else{g.moveTo(P.L,P.T);g.lineTo(P.L,P.B)}g.stroke();g.globalAlpha=1}
+function curve(g,P,f,a,b,col,lw=2,dash=[],n=160){g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash);g.beginPath();
+  for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=f(x);i?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y))}g.stroke();g.setLineDash([])}
+function dot(g,x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
+function rr(g,x,y,w,h,r){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)}
+function cell(g,x,y,w,h,v,C,sc=2.2){g.fillStyle=v>=0?C.a:C.b;g.globalAlpha=.08+.85*Math.min(1,Math.abs(v)/sc);g.fillRect(x,y,w,h);g.globalAlpha=1}
+const fmt=v=>(v<0?'−':'')+Math.abs(v).toFixed(3);
+const sig=z=>1/(1+Math.exp(-z));
+
+const RM=[
+/* ---------- 2 Sigmoid & ReLU ---------- */
+{name:'Sigmoid and ReLU',grp:['Foundations'],fam:'Activations',probs:'Problem 2',file:'foundations/sigmoid_and_relu.py',
+ tex:[R`\sigma(z)=\frac{1}{1+e^{-z}}\qquad \sigma'(z)=\sigma(z)\big(1-\sigma(z)\big)`,R`\operatorname{ReLU}(z)=\max(0,z)\qquad \operatorname{ReLU}'(z)=\mathbb{1}[z>0]`],
+ what:'The dot slides along z. Solid curves are the functions, dashed amber curves their slopes. Sigmoid’s slope never passes 0.25 and fades at both ends; ReLU’s is exactly 1 or 0.',
+ draw(g,w,h,T,C){const B=box(g,w,h,C,false),z=5.4*Math.sin(T*.55);
+  const rows=[[plot(B,.02,.08,1,.44,[-6,6],[-.08,1.08]),sig,v=>sig(v)*(1-sig(v)),'sigmoid'],[plot(B,.02,.6,1,.96,[-6,6],[-.4,6.2]),v=>Math.max(0,v),v=>v>0?1:0,'ReLU']];
+  for(const[P,f,df,lab]of rows){frameP(g,P,C);clipP(g,P);curve(g,P,df,-6,6,C.c,1.6,[5,4]);curve(g,P,f,-6,6,C.a,2.4);
+   const y=f(z),s=df(z);g.strokeStyle=C.b;g.lineWidth=1.4;g.beginPath();g.moveTo(P.X(z-1.4),P.Y(y-1.4*s));g.lineTo(P.X(z+1.4),P.Y(y+1.4*s));g.stroke();g.restore();
+   dot(g,P.X(z),P.Y(s),3.5,C.c);dot(g,P.X(z),P.Y(y),5,C.b);txt(g,lab,P.L+2,P.T-4,C.ink,13,'left','bottom',600)}
+  return `z = ${z.toFixed(2)} · σ = ${sig(z).toFixed(3)}, σ′ = ${(sig(z)*(1-sig(z))).toFixed(3)} · ReLU′ = ${z>0?1:0}`}},
+
+/* ---------- 3 Softmax ---------- */
+(()=>{const Z=[2,1,.1,-1,.5];return{name:'Softmax',grp:['Foundations'],fam:'Probabilities',probs:'Problem 3',file:'foundations/softmax.py',
+ tex:[R`\operatorname{softmax}(z)_i=\frac{e^{z_i/\tau}}{\sum_j e^{z_j/\tau}}`,R`\text{stable: } z\leftarrow z-\max_j z_j`],
+ what:'Five fixed logits become probabilities that sum to 1. Dividing by a temperature τ shows the shape: small τ approaches argmax, large τ approaches uniform. The repo’s version is τ = 1.',
+ draw(g,w,h,T,C){const B=box(g,w,h,C,false),tau=Math.exp(1.4*Math.sin(T*.5)),m=Math.max(...Z),e=Z.map(z=>Math.exp((z-m)/tau)),S=e.reduce((a,b)=>a+b),p=e.map(v=>v/S);
+  const P1=plot(B,.02,.1,1,.42,[0,5],[-1.4,2.4]),P2=plot(B,.02,.6,1,.94,[0,5],[0,1.05]);frameP(g,P1,C,false);frameP(g,P2,C,false);
+  Z.forEach((z,i)=>{g.fillStyle=C.a;g.globalAlpha=.85;const x=P1.X(i+.2),wd=P1.X(.6)-P1.X(0);g.fillRect(x,Math.min(P1.Y(0),P1.Y(z)),wd,Math.abs(P1.Y(z)-P1.Y(0)));g.globalAlpha=1;
+   txt(g,(z<0?'−':'')+Math.abs(z),x+wd/2,z>=0?P1.Y(z)-8:P1.Y(z)+9,C.ink,12);
+   g.fillStyle=C.b;g.fillRect(x,P2.Y(p[i]),wd,P2.Y(0)-P2.Y(p[i]));txt(g,p[i].toFixed(2),x+wd/2,P2.Y(p[i])-8,C.ink,12)});
+  txt(g,'logits z',P1.L,P1.T-6,C.ink,13,'left','bottom',600);txt(g,`probabilities, τ = ${tau.toFixed(2)}`,P2.L,P2.T-8,C.ink,13,'left','bottom',600);
+  return `τ = ${tau.toFixed(2)} · top class gets ${Math.max(...p).toFixed(2)} · sum = 1.00`}}})(),
+
+/* ---------- 4 Cross-entropy ---------- */
+{name:'Cross-Entropy Loss',grp:['Foundations'],fam:'Loss',probs:'Problem 4',file:'foundations/cross_entropy_loss.py',
+ tex:[R`\mathcal L=-\frac1N\sum_{n}\log \operatorname{softmax}(z_n)_{y_n}`,R`\log\operatorname{softmax}(z)_i=z_i-\max z-\log\sum_j e^{z_j-\max z}`],
+ what:'Only the probability given to the correct class matters. Near p = 1 the loss is almost zero; as p heads to 0 the penalty shoots up, which is why confident mistakes hurt so much.',
+ draw(g,w,h,T,C){const B=box(g,w,h,C,false),P=plot(B,.1,.06,.98,.88,[0,1],[0,5]),p=.5+.475*Math.sin(T*.5),L=-Math.log(p);
+  frameP(g,P,C,false);clipP(g,P);curve(g,P,x=>-Math.log(x),.0067,1,C.a,2.6);g.restore();
+  g.setLineDash([4,4]);g.strokeStyle=C.mute;g.lineWidth=1;g.beginPath();g.moveTo(P.X(p),P.B);g.lineTo(P.X(p),P.Y(L));g.lineTo(P.L,P.Y(L));g.stroke();g.setLineDash([]);
+  dot(g,P.X(p),P.Y(L),6,C.b);
+  ['0','1'].forEach((t,i)=>txt(g,t,P.X(i),P.B+12,C.mute,12));[1,2,3,4,5].forEach(v=>txt(g,String(v),P.L-8,P.Y(v),C.mute,12,'right'));
+  txt(g,'p (correct class) →',P.X(.74),P.B+12,C.mute,12,'center');txt(g,'−log p',P.X(.12),P.Y(3.4),C.a,13,'left','middle',600);
+  return `p(correct) = ${p.toFixed(2)} → loss = ${L.toFixed(2)}`}},
+
+/* ---------- 7 Single neuron ---------- */
+(()=>{const X=[[0,0],[0,1],[1,0],[1,1]],Y=[0,0,0,1],E=[0,1,2,4,7,12,20,32,50,80,120,180,260,380,550,800,1150,1600,2000],sn=[];let w=[0,0],b=0;
+  const loss=(w,b)=>-X.reduce((s,x,i)=>{const p=Math.min(1-1e-12,Math.max(1e-12,sig(w[0]*x[0]+w[1]*x[1]+b)));return s+(Y[i]?Math.log(p):Math.log(1-p))},0)/4;
+  for(let e=0;e<=2000;e++){if(E.includes(e))sn.push([w.slice(),b,loss(w,b),e]);let g0=0,g1=0,gb=0;X.forEach((x,i)=>{const d=sig(w[0]*x[0]+w[1]*x[1]+b)-Y[i];g0+=d*x[0];g1+=d*x[1];gb+=d});w=[w[0]-.5*g0/4,w[1]-.5*g1/4];b-=.5*gb/4}
+  const M=v=>.15+.7*v,N=20;
+  return{name:'Single Neuron',grp:['Linear models'],fam:'Logistic neuron',probs:'Problem 7',file:'linear-models/single_neuron.py',
+  tex:[R`p=\sigma(w^{\top}x+b)`,R`\frac{\partial\mathcal L}{\partial w}=\frac1N X^{\top}(p-y)`],
+  what:'One neuron learning the AND gate. Shading is the predicted probability (vermilion means “1”); the line is where p = 0.5. Snapshots run from epoch 0 to 2,000.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C),per=sn.length*.55+2,k=Math.min(sn.length-1,Math.floor((T%per)/.55)),[ww,bb,ls,ep]=sn[k];
+   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const u=(i+.5)/N,v=(j+.5)/N,p=sig(ww[0]*(u-.15)/.7+ww[1]*(v-.15)/.7+bb);g.fillStyle=p>.5?C.b:C.a;g.globalAlpha=Math.abs(p-.5)*.5;g.fillRect(B.X(i/N),B.Y((j+1)/N),B.s/N+.5,B.s/N+.5)}g.globalAlpha=1;
+   if(ww[0]||ww[1])line(g,B,p=>ww[0]*(p[0]-.15)/.7+ww[1]*(p[1]-.15)/.7+bb,C.ink,2);
+   X.forEach((x,i)=>{mk(g,B.X(M(x[0])),B.Y(M(x[1])),Y[i],C,7);txt(g,`(${x[0]},${x[1]})`,B.X(M(x[0])),B.Y(M(x[1]))+18,C.mute,12)});
+   const ok=X.filter((x,i)=>(sig(ww[0]*x[0]+ww[1]*x[1]+bb)>=.5?1:0)===Y[i]).length;
+   return `epoch ${ep} · loss ${ls.toFixed(3)} · ${ok}/4 correct`}}})(),
+
+/* ---------- 8, 9, 12 Backprop / autograd ---------- */
+(()=>{const x=1.5,wv=.8,bv=-.2,y=1,wx=x*wv,z=wx+bv,p=sig(z),L=(p-y)**2,dp=2*(p-y),dz=dp*p*(1-p),dw=dz*x,dx=dz*wv;
+  const nd={x:[.08,.2,'x',x,dx,0,9],w:[.08,.52,'w',wv,dw,0,9],b:[.33,.78,'b',bv,dz,0,8],y:[.72,.84,'y',y,null,0,null],mul:[.3,.36,'×',wx,dz,1,8],add:[.5,.5,'+',z,dz,2,7],sg:[.7,.5,'σ',p,dp,3,6],L:[.9,.5,'L',L,1,4,5]};
+  const ed=[['x','mul'],['w','mul'],['mul','add'],['b','add'],['add','sg'],['sg','L'],['y','L']];
+  const msg=['inputs: x = 1.5, w = 0.8, b = −0.2, target y = 1',`forward: wx = ${wx.toFixed(2)}`,`forward: z = wx + b = ${z.toFixed(2)}`,`forward: p = σ(z) = ${p.toFixed(3)}`,`forward: L = (p − y)² = ${L.toFixed(3)}`,
+   'backward: ∂L/∂L = 1',`∂L/∂p = 2(p − y) = ${fmt(dp)}`,`∂L/∂z = ∂L/∂p · p(1 − p) = ${fmt(dz)}`,`+ copies the gradient: ∂L/∂(wx) = ∂L/∂b = ${fmt(dz)}`,`∂L/∂w = ∂L/∂z · x = ${fmt(dw)}, ∂L/∂x = ∂L/∂z · w = ${fmt(dx)}`];
+  return{name:'Backpropagation',grp:['Backprop & MLPs','PyTorch & norms'],fam:'Chain rule',probs:'Problems 8, 9, 12',file:'backpropagation.py · basics_of_pytorch.py',
+  tex:[R`\frac{\partial\mathcal L}{\partial w}=\frac{\partial\mathcal L}{\partial p}\cdot\frac{\partial p}{\partial z}\cdot\frac{\partial z}{\partial w}`],
+  what:'A forward pass fills in every value (amber), then gradients flow back right to left (vermilion), one local derivative at a time. PyTorch’s loss.backward() does exactly this walk for you.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C,false),D=1.05,st=Math.min(9,Math.floor((T%(10*D+2))/D)),f=ease(((T%(10*D+2))-st*D)/(D*.7)),r=B.s*.055,P=k=>[B.X(nd[k][0]),B.Y(1-nd[k][1])];
+   ed.forEach(([a,c])=>{const[x1,y1]=P(a),[x2,y2]=P(c);g.strokeStyle=C.mute;g.globalAlpha=.6;g.lineWidth=1.4;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.globalAlpha=1;
+    const fs=nd[c][5],bs=nd[a][6];if(st<5&&st===fs&&f<1)dot(g,lerp(x1,x2,f),lerp(y1,y2,f),3.4,C.c);if(st>=5&&bs!=null&&st===bs&&f<1)dot(g,lerp(x2,x1,f),lerp(y2,y1,f),3.4,C.b)});
+   Object.entries(nd).forEach(([k,[_,__,lab,val,gr,fs,bs]])=>{const[cx,cy]=P(k),on=st>=fs,gon=bs!=null&&st>=bs;g.fillStyle=k==='L'?C.b:fs===0?C.a:C.card;g.strokeStyle=k==='L'?C.b:C.a;g.lineWidth=1.8;g.globalAlpha=on?1:.4;
+    g.beginPath();g.arc(cx,cy,r,0,TAU);g.fill();g.stroke();g.globalAlpha=1;txt(g,lab,cx,cy,fs===0||k==='L'?C.card:C.ink,Math.max(12,Math.round(r*.95)),'center','middle',600);
+    if(on)txt(g,(val<0?'−':'')+Math.abs(val).toFixed(fs>=3?3:2),cx,cy+r+11,C.ink,12);if(gon)txt(g,'∂ '+fmt(gr),cx,cy-r-10,C.b,12,'center','middle',600)});
+   return msg[st]}}})(),
+
+/* ---------- 10 MLP solves XOR ---------- */
+(()=>{const X=[[0,0],[0,1],[1,0],[1,1]],Y=[0,1,1,0],H=8,r=rng(17);let W1=[[],[]],b1=Array(H).fill(0),W2=[],b2=0;
+  for(let i=0;i<2;i++)for(let j=0;j<H;j++)W1[i].push(gauss(r)*Math.sqrt(2/2));for(let j=0;j<H;j++)W2.push(gauss(r)*Math.sqrt(2/H));
+  const fw=(W1,b1,W2,b2,x)=>{const a=b1.map((bb,j)=>Math.max(0,x[0]*W1[0][j]+x[1]*W1[1][j]+bb));return[a,sig(a.reduce((s,v,j)=>s+v*W2[j],b2))]};
+  const E=new Set([0,5,10,20,35,50,75,100,140,180,240,300,380,460,560,680,820,1000,1250,1500,1800,2200,2600,3000]),sn=[];
+  for(let e=0;e<=3000;e++){let L=0;const gW1=[Array(H).fill(0),Array(H).fill(0)],gb1=Array(H).fill(0),gW2=Array(H).fill(0);let gb2=0;
+   X.forEach((x,i)=>{const[a,p]=fw(W1,b1,W2,b2,x),pc=Math.min(1-1e-12,Math.max(1e-12,p));L-=(Y[i]?Math.log(pc):Math.log(1-pc))/4;const d=(p-Y[i])/4;gb2+=d;
+    for(let j=0;j<H;j++){gW2[j]+=a[j]*d;const dh=a[j]>0?d*W2[j]:0;gb1[j]+=dh;gW1[0][j]+=dh*x[0];gW1[1][j]+=dh*x[1]}});
+   if(E.has(e))sn.push([W1.map(rw=>rw.slice()),b1.slice(),W2.slice(),b2,L,e]);
+   for(let j=0;j<H;j++){W1[0][j]-=.5*gW1[0][j];W1[1][j]-=.5*gW1[1][j];b1[j]-=.5*gb1[j];W2[j]-=.5*gW2[j]}b2-=.5*gb2}
+  const M=v=>.15+.7*v,N=26;
+  return{name:'MLP Solves XOR',grp:['Backprop & MLPs'],fam:'Multi-layer perceptron',probs:'Problem 10',file:'backpropagation-and-mlps/mlp_from_scratch.py',
+  tex:[R`h=\operatorname{ReLU}(xW_1+b_1)\qquad p=\sigma(hW_2+b_2)`],
+  what:'XOR cannot be split by one line, so a single neuron fails. With 8 ReLU hidden units the network bends its boundary into two bands. Same setup as the repo: lr 0.5, 3,000 epochs.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C),per=sn.length*.5+2.5,k=Math.min(sn.length-1,Math.floor((T%per)/.5)),[a,bb,c,d,L,ep]=sn[k];
+   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const p=fw(a,bb,c,d,[((i+.5)/N-.15)/.7,((j+.5)/N-.15)/.7])[1];g.fillStyle=p>.5?C.b:C.a;g.globalAlpha=.06+Math.abs(p-.5)*.5;g.fillRect(B.X(i/N),B.Y((j+1)/N),B.s/N+.5,B.s/N+.5)}g.globalAlpha=1;
+   let ok=0;X.forEach((x,i)=>{mk(g,B.X(M(x[0])),B.Y(M(x[1])),Y[i],C,7);if((fw(a,bb,c,d,x)[1]>=.5?1:0)===Y[i])ok++});
+   return `epoch ${ep} · loss ${L.toFixed(3)} · ${ok}/4 correct`}}})(),
+
+/* ---------- 11 Weight init ---------- */
+(()=>{let S=null;const run=()=>{const Wd=48,n=150,D=20,out={},inits={naive:(r)=>.01*gauss(r),xavier:(r)=>(r()*2-1)*Math.sqrt(6/(2*Wd)),he:(r)=>gauss(r)*Math.sqrt(2/Wd)};
+  for(const k in inits){const r=rng(5);let x=Array.from({length:n},()=>Array.from({length:Wd},()=>gauss(r)));const st=[];
+   for(let l=0;l<D;l++){const W=Array.from({length:Wd},()=>Array.from({length:Wd},()=>inits[k](r)));
+    x=x.map(row=>{const o=new Array(Wd).fill(0);for(let i=0;i<Wd;i++){const v=row[i];if(!v)continue;const Wi=W[i];for(let j=0;j<Wd;j++)o[j]+=v*Wi[j]}return o.map(v=>v>0?v:0)});
+    let s=0,s2=0,c=0;x.forEach(rw=>rw.forEach(v=>{s+=v;s2+=v*v;c++}));st.push(Math.sqrt(Math.max(1e-300,s2/c-(s/c)**2)))}out[k]=st}return out};
+  const sup=v=>{const e=Math.floor(Math.log10(v));return v>=.01?v.toFixed(v>=1?2:3):`${(v/10**e).toFixed(1)}e${e}`};
+  return{name:'Weight Initialization',grp:['Backprop & MLPs'],fam:'Initialization',probs:'Problem 11',file:'backpropagation-and-mlps/weight_initialization.py',
+  tex:[R`\text{Xavier: } W\sim\mathcal U\!\left(\pm\sqrt{\tfrac{6}{n_{in}+n_{out}}}\right)\qquad \text{He: } W\sim\mathcal N\!\left(0,\tfrac{2}{n_{in}}\right)`],
+  what:'Real activations pushed through 20 ReLU layers (width 48). Tiny weights (0.01·N(0,1)) make the signal vanish within a few layers, Xavier slowly halves its variance under ReLU, and He keeps it steady.',
+  draw(g,w,h,T,C){if(!S)S=run();const B=box(g,w,h,C,false),P=plot(B,.13,.06,.8,.9,[1,20],[-9,1]),Lr=Math.min(20,1+Math.floor((T%11)*2.4)),cl=v=>Math.max(-9,Math.log10(v));
+   frameP(g,P,C,false);[0,-4,-8].forEach(e=>{txt(g,e?`10${e===-4?'⁻⁴':'⁻⁸'}`:'1',P.L-6,P.Y(e),C.mute,12,'right');g.strokeStyle=C.rule;g.lineWidth=1;g.beginPath();g.moveTo(P.L,P.Y(e));g.lineTo(P.R,P.Y(e));g.stroke()});
+   txt(g,'std of activations (log scale)',P.L,P.T-4,C.mute,12,'left','bottom');txt(g,'layer',P.X(5.5),P.B+12,C.mute,12);[1,10,20].forEach(l=>txt(g,String(l),P.X(l),P.B+12,C.mute,12));
+   [['naive',C.b,'tiny'],['xavier',C.c,'Xavier'],['he',C.a,'He']].forEach(([k,col,lab])=>{g.strokeStyle=col;g.lineWidth=2.4;g.beginPath();for(let l=1;l<=Lr;l++){const y=P.Y(cl(S[k][l-1]));l>1?g.lineTo(P.X(l),y):g.moveTo(P.X(l),y)}g.stroke();
+    const y=P.Y(cl(S[k][Lr-1]));dot(g,P.X(Lr),y,3.5,col);if(Lr>2)txt(g,lab,Math.min(P.X(Lr)+6,P.R+4),y,col,12,'left','middle',600)});
+   return `layer ${Lr} · He ${sup(S.he[Lr-1])} · Xavier ${sup(S.xavier[Lr-1])} · tiny ${sup(S.naive[Lr-1])}`}}})(),
+
+/* ---------- 13-15 Normalization ---------- */
+(()=>{const r=rng(8),R0=6,C0=8,off=[5,-3,0,2,-6,1,3,-1],sc=[2,.5,1.5,3,1,.8,2.5,1.2],rf=[0,1.2,-.8,.4,2,-1.5],M=[];
+  for(let i=0;i<R0;i++){M.push([]);for(let j=0;j<C0;j++)M[i].push(off[j]+sc[j]*gauss(r)+rf[i])}
+  const st=a=>{const m=a.reduce((s,v)=>s+v,0)/a.length,v=a.reduce((s,x)=>s+(x-m)**2,0)/a.length;return[m,Math.sqrt(v)]},rms=a=>Math.sqrt(a.reduce((s,v)=>s+v*v,0)/a.length);
+  const bn=M.map(rw=>rw.slice()),ln=M.map(rw=>rw.slice()),rm=M.map(rw=>rw.slice());
+  for(let j=0;j<C0;j++){const[m,s]=st(M.map(rw=>rw[j]));for(let i=0;i<R0;i++)bn[i][j]=(M[i][j]-m)/Math.sqrt(s*s+1e-5)}
+  for(let i=0;i<R0;i++){const[m,s]=st(M[i]),q=rms(M[i]);for(let j=0;j<C0;j++){ln[i][j]=(M[i][j]-m)/Math.sqrt(s*s+1e-5);rm[i][j]=M[i][j]/q}}
+  const modes=[['BatchNorm','down each column: one feature',bn,'col'],['LayerNorm','across each row: one example',ln,'row'],['RMSNorm','across each row, scale only',rm,'row']];
+  return{name:'Batch, Layer and RMS Norm',grp:['PyTorch & norms'],fam:'Normalization',probs:'Problems 13, 14, 15',file:'pytorch-and-normalization/',
+  tex:[R`\hat x=\gamma\,\frac{x-\mu}{\sqrt{\sigma^2+\epsilon}}+\beta\qquad \operatorname{RMS}: \hat x=\gamma\,\frac{x}{\sqrt{\overline{x^2}+\epsilon}}`],
+  what:'Rows are examples, columns are features (teal positive, vermilion negative). The three norms use the same arithmetic along different directions: BatchNorm down columns, LayerNorm and RMSNorm across rows.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C,false),md=Math.floor(T/5.5)%3,tt=T%5.5,[nm,sub,N,ax]=modes[md],n=ax==='col'?C0:R0,done=Math.min(n,Math.floor(tt/3.2*n)),cur=Math.min(n-1,done);
+   const gx=B.ox+B.s*.02,gy=B.oy+B.s*.2,cw=B.s*.96/C0,ch=B.s*.72/R0;
+   txt(g,nm,gx,B.oy+B.s*.06,C.ink,15,'left','middle',600);txt(g,sub,gx,B.oy+B.s*.13,C.mute,12,'left');
+   for(let i=0;i<R0;i++)for(let j=0;j<C0;j++){const k=ax==='col'?j:i,v=k<done?N[i][j]:M[i][j];cell(g,gx+j*cw+1,gy+i*ch+1,cw-2,ch-2,v,C,k<done?2.2:7)}
+   g.strokeStyle=C.ink;g.lineWidth=2;if(tt<3.4)ax==='col'?g.strokeRect(gx+cur*cw,gy,cw,ch*R0):g.strokeRect(gx,gy+cur*ch,cw*C0,ch);
+   const sl=ax==='col'?M.map(rw=>rw[cur]):M[cur],[m,s]=st(sl);
+   return tt>=3.4?`${nm} done: every ${ax==='col'?'feature':'example'} now has ${md<2?'mean 0 and std 1':'root-mean-square 1'}`:
+    md===2?`${nm} · example ${cur+1}: rms ${rms(sl).toFixed(2)} → 1.00, mean ${fmt(m).slice(0,-1)} kept`:`${nm} · ${ax==='col'?'feature':'example'} ${cur+1}: mean ${fmt(m).slice(0,-1)} → 0, std ${s.toFixed(2)} → 1`}}})(),
+
+/* ---------- 16 Training loop ---------- */
+(()=>{const r=rng(31),pts=[];for(let i=0;i<20;i++){const x=-1+2*i/19+(r()-.5)*.05;pts.push([x,3*x+2+gauss(r)*.35])}
+  let w=-.5,b=0;const ep=[];for(let e=0;e<=16;e++){let L=0,gw=0,gb=0;pts.forEach(([x,y])=>{const d=w*x+b-y;L+=d*d/20;gw+=2*d*x/20;gb+=2*d/20});ep.push([w,b,L,gw,gb]);w-=.35*gw;b-=.35*gb}
+  const beats=['optimizer.zero_grad()','pred = model(X)','loss = loss_fn(pred, y)','loss.backward()','optimizer.step()'],bt=.42,E=16;
+  return{name:'Training Loop',grp:['Training'],fam:'PyTorch loop',probs:'Problem 16',file:'training/training_loop.py',
+  tex:[R`\theta\leftarrow\theta-\eta\,\nabla_\theta\,\mathcal L\big(f_\theta(X),\,y\big)`],
+  what:'The five beats of every PyTorch loop, fitting a line to 20 points. The line only moves on step(); backward() just fills in the gradients, and zero_grad() clears the old ones first.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C,false),per=E*5*bt+2,tt=T%per,e=Math.min(E-1,Math.floor(tt/(5*bt))),fin=tt>=E*5*bt,k=fin?5:Math.floor((tt-e*5*bt)/bt),f=fin?1:ease((tt-e*5*bt-4*bt)/(bt*.8));
+   const[w0,b0,L0,gw,gb]=ep[e],[w1,b1]=ep[e+1],cw=k>=4?lerp(w0,w1,f):w0,cb=k>=4?lerp(b0,b1,f):b0;
+   beats.forEach((s,i)=>{const y=B.oy+B.s*(.03+i*.065),on=i===k;if(on){g.fillStyle=C.a;g.globalAlpha=.14;rr(g,B.ox,y,B.s*.62,B.s*.058,6);g.fill();g.globalAlpha=1}
+    txt(g,`${i+1}. ${s}`,B.ox+8,y+B.s*.029,on?C.ink:C.mute,12,'left','middle',on?600:500)});
+   const P=plot(B,.02,.38,.62,.98,[-1.1,1.1],[-2,6]);frameP(g,P,C);clipP(g,P);
+   if(k===2||k===3){g.strokeStyle=C.mute;g.globalAlpha=.55;g.lineWidth=1;pts.forEach(([x,y])=>{g.beginPath();g.moveTo(P.X(x),P.Y(y));g.lineTo(P.X(x),P.Y(cw*x+cb));g.stroke()});g.globalAlpha=1}
+   curve(g,P,x=>cw*x+cb,-1.1,1.1,C.b,2.4,[],2);g.restore();pts.forEach(([x,y])=>mk(g,P.X(x),P.Y(y),0,C,3.6));
+   const Q=plot(B,.72,.42,1,.98,[0,E],[0,ep[0][2]*1.05]);frameP(g,Q,C,false);txt(g,'loss',Q.L,Q.T-6,C.mute,12,'left','bottom');
+   g.strokeStyle=C.a;g.lineWidth=2;g.beginPath();for(let i=0;i<=e+(k>=2?0:-1)&&i<=E;i++){const y=Q.Y(ep[i][2]);i?g.lineTo(Q.X(i),y):g.moveTo(Q.X(i),y)}g.stroke();
+   return fin?`after ${E} epochs · loss ${ep[E][2].toFixed(3)} · w = ${ep[E][0].toFixed(2)}, b = ${ep[E][1].toFixed(2)} (true 3, 2)`:
+    `epoch ${e+1} · ${['gradients cleared','predicting','loss '+L0.toFixed(3),`∂L/∂w = ${fmt(gw)}, ∂L/∂b = ${fmt(gb)}`,'weights updated'][k]}`}}})(),
+
+/* ---------- 17 Diagnostics ---------- */
+(()=>{const sc=[['underfitting',t=>1.15+.7*Math.exp(-3*t),t=>1.25+.72*Math.exp(-3*t)],['good fit',t=>.08+.95*Math.exp(-5*t),t=>.15+.95*Math.exp(-5*t)],
+   ['overfitting',t=>.03+1*Math.exp(-5*t),t=>.2+.95*Math.exp(-6.5*t)+.9*Math.max(0,t-.38)**1.4]],n=40;
+  const diag=(tr,va)=>{if(tr[n-1]>.5)return'underfitting';let bi=0;va.forEach((v,i)=>{if(v<va[bi])bi=i});return va[n-1]>1.1*va[bi]&&tr[n-1]<tr[bi]?'overfitting':'good fit'};
+  return{name:'Training Diagnostics',grp:['Training'],fam:'Loss curves',probs:'Problem 17',file:'training/training_diagnostics.py',
+  tex:[R`\text{overfit: } \mathcal L_{val}^{\,end}>1.1\,\min_t \mathcal L_{val}\ \text{ and train still falling}`],
+  what:'Three runs drawn epoch by epoch (curves are illustrative). The verdict at the end comes from the same rule as the repo: train loss above 0.5 means underfitting; validation rising 10% off its best while train keeps falling means overfitting.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C,false),s=Math.floor(T/6.5)%3,tt=T%6.5,[nm,ft,fv]=sc[s],P=plot(B,.06,.1,.96,.92,[0,1],[0,2.1]),k=Math.min(n,Math.floor(tt/4.2*n)+1);
+   const tr=Array.from({length:n},(_,i)=>ft(i/(n-1))),va=Array.from({length:n},(_,i)=>fv(i/(n-1)));frameP(g,P,C,false);
+   g.setLineDash([5,4]);g.strokeStyle=C.mute;g.lineWidth=1;g.beginPath();g.moveTo(P.L,P.Y(.5));g.lineTo(P.R,P.Y(.5));g.stroke();g.setLineDash([]);txt(g,'high loss (0.5)',P.R,P.Y(.5)-8,C.mute,12,'right');
+   [[tr,C.a,'train'],[va,C.b,'validation']].forEach(([a,col,lab])=>{g.strokeStyle=col;g.lineWidth=2.4;g.beginPath();for(let i=0;i<k;i++){const x=P.X(i/(n-1)),y=P.Y(a[i]);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+    txt(g,lab,P.X((k-1)/(n-1))-4,P.Y(a[k-1])+(lab==='train'?14:-12),col,12,'right','middle',600)});
+   txt(g,'epochs →',P.R,P.B+12,C.mute,12,'right');txt(g,'loss',P.L,P.T-6,C.mute,12,'left','bottom');
+   if(k>=n){const d=diag(tr,va);if(d==='overfitting'){let bi=0;va.forEach((v,i)=>{if(v<va[bi])bi=i});ring(g,P.X(bi/(n-1)),P.Y(va[bi]),8,C.ink,1.8)}
+    txt(g,d,P.R,P.T+14,C.ink,16,'right','middle',600);return `verdict: ${d} · train ${tr[n-1].toFixed(2)}, val ${va[n-1].toFixed(2)}`}
+   return `run ${s+1} of 3 · epoch ${k} of ${n}`}}})(),
+
+/* ---------- 18 Dead ReLU ---------- */
+(()=>{const r=rng(12),U=10,c0=Array.from({length:U},()=>.4+gauss(r)*.5),rg=Array.from({length:U},()=>.8+r()*.5),kill=[1,4,6,8];
+  return{name:'Dead ReLU Detector',grp:['Training'],fam:'Debugging',probs:'Problem 18',file:'training/dead_relu_detector.py',
+  tex:[R`\text{dead}_j=\big[\max_n\,(x_nW+b)_j\le 0\big]`],
+  what:'Each bar is one hidden unit: the range of its pre-activations over a batch. Above zero it fires; below, ReLU outputs 0 with zero gradient. After one oversized update, four units sink below zero for every example and never come back.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C,false),tt=T%9,drop=ease((tt-3)/.7),P=plot(B,.02,.12,1,.9,[0,U],[-4.2,2.4]),cw=P.X(1)-P.X(0);let dead=0;
+   g.strokeStyle=C.ink;g.lineWidth=1.4;g.beginPath();g.moveTo(P.L,P.Y(0));g.lineTo(P.R,P.Y(0));g.stroke();txt(g,'0',P.L-4,P.Y(0),C.mute,12,'right');
+   for(let j=0;j<U;j++){const c=c0[j]-(kill.includes(j)?3.2*drop:0),lo=c-rg[j],hi=c+rg[j],x=P.X(j)+cw*.22,bw=cw*.56,isD=hi<=0;if(isD)dead++;
+    g.fillStyle=C.mute;g.globalAlpha=.35;g.fillRect(x,P.Y(Math.min(0,hi)),bw,P.Y(lo)-P.Y(Math.min(0,hi)));g.globalAlpha=1;
+    if(hi>0){g.fillStyle=C.a;g.fillRect(x,P.Y(hi),bw,P.Y(Math.max(0,lo))-P.Y(hi))}
+    if(isD){g.strokeStyle=C.b;g.lineWidth=2;const cx=x+bw/2,cy=P.Y(0)-12;g.beginPath();g.moveTo(cx-5,cy-5);g.lineTo(cx+5,cy+5);g.moveTo(cx+5,cy-5);g.lineTo(cx-5,cy+5);g.stroke()}
+    txt(g,String(j),x+bw/2,P.B+12,C.mute,12)}
+   txt(g,'fires',P.L,P.T-4,C.a,12,'left','bottom',600);txt(g,'ReLU outputs 0',P.L,P.B-6,C.mute,12,'left','bottom');
+   if(tt>2.6&&tt<3.9)txt(g,'large update',P.R,P.T-4,C.b,13,'right','bottom',600);
+   return `${dead} of ${U} units dead (${dead*10}%)${tt<3?' · before the large update':''}`}}})(),
+
+/* ---------- 19 Digit classifier ---------- */
+{name:'Handwritten Digits',grp:['Training'],fam:'Classification',probs:'Problem 19',file:'training/handwritten_digit_classifier.py',
+ tex:[R`\text{64 pixels}\xrightarrow{\;\text{Linear}\;}128\xrightarrow{\;\text{ReLU, Linear}\;}10\xrightarrow{\;\text{softmax}\;}p`],
+ what:`Real test images from scikit-learn’s 8×8 digits, with probabilities from the repo’s reference model (${(DG.acc*100).toFixed(1)}% test accuracy). The last example is one it gets wrong.`,
+ draw(g,w,h,T,C){const B=box(g,w,h,C,false),n=DG.digits.length,i=Math.floor(T/2.6)%n,d=DG.digits[i],pv=DG.digits[(i+n-1)%n],f=ease((T%2.6)/.6),cs=B.s*.48/8,gy=B.oy+B.s*.22;
+  for(let k=0;k<64;k++){g.fillStyle=C.ink;g.globalAlpha=.04+.92*d.px[k]/16;g.fillRect(B.ox+(k%8)*cs,gy+Math.floor(k/8)*cs,cs-1,cs-1)}g.globalAlpha=1;
+  txt(g,`true label: ${d.y}`,B.ox,gy-14,C.ink,13,'left','middle',600);
+  const am=d.p.indexOf(Math.max(...d.p)),bx=B.ox+B.s*.6,bw=B.s*.32,rh=B.s*.088;
+  for(let c=0;c<10;c++){const p=lerp(pv.p[c],d.p[c],f),y=B.oy+B.s*.06+c*rh;txt(g,String(c),bx-8,y+rh/2,c===d.y?C.ink:C.mute,13,'right','middle',c===d.y?600:500);
+   g.fillStyle=C.rule;g.fillRect(bx,y+rh*.2,bw,rh*.6);g.fillStyle=c===am?(am===d.y?C.a:C.b):C.mute;g.fillRect(bx,y+rh*.2,bw*p,rh*.6)}
+  return `true ${d.y} · predicted ${am} (p = ${d.p[am].toFixed(2)})${am===d.y?'':' · a miss'}`}},
+
+/* ---------- 20 Word embeddings ---------- */
+(()=>{const V=[['king',88,.9],['queen',72,.84],['prince',100,.64],['princess',60,.62],['apple',6,.86],['banana',-10,.72],['mango',-24,.86],['dog',150,.86],['cat',136,.66],['puppy',166,.7],['car',222,.84],['truck',242,.74]].map(([wd,a,l])=>[wd,Math.cos(a*Math.PI/180)*l,Math.sin(a*Math.PI/180)*l]);
+  const cos=(a,b)=>(a[1]*b[1]+a[2]*b[2])/Math.hypot(a[1],a[2])/Math.hypot(b[1],b[2]),Q=[0,4,7,10,1,8];
+  return{name:'Word Embeddings',grp:['NLP'],fam:'Embeddings',probs:'Problem 20',file:'nlp/word_embeddings.py',
+  tex:[R`\cos(a,b)=\frac{a\cdot b}{\lVert a\rVert\,\lVert b\rVert}`],
+  what:'Toy 2-D word vectors (real ones have hundreds of dimensions). Cosine similarity ignores length and compares direction, so the nearest neighbours of a word are the arrows pointing the same way.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C,false),q=V[Q[Math.floor(T/3)%Q.length]],cx=B.X(.5),cy=B.Y(.5),R0=B.s*.4,nb=V.filter(v=>v!==q).map(v=>[cos(q,v),v]).sort((a,b)=>b[0]-a[0]).slice(0,3);
+   V.forEach(v=>{const isQ=v===q,isN=nb.some(n=>n[1]===v),col=isQ?C.b:isN?C.a:C.mute;g.globalAlpha=isQ||isN?1:.55;arrow(g,cx,cy,cx+v[1]*R0,cy-v[2]*R0,col,isQ?3:isN?2.2:1.4);g.globalAlpha=1;
+    const lx=cx+v[1]*R0*1.13,ly=cy-v[2]*R0*1.13;txt(g,v[0],lx,ly,isQ?C.b:isN?C.ink:C.mute,12,Math.abs(v[1])<.25?'center':v[1]>0?'left':'right','middle',isQ||isN?600:500)});
+   dot(g,cx,cy,3,C.ink);
+   return `nearest to “${q[0]}”: ${nb.map(([c,v])=>`${v[0]} ${c.toFixed(2)}`).join(' · ')}`}}})(),
+
+/* ---------- 21 Tokenize & encode ---------- */
+(()=>{const vocab={'<pad>':0,'<unk>':1,the:2,stop:3,"don't":4,music:5},S=[["Don't STOP the music!",["don't",'stop','the','music']],['The night, the stars!',['the','night','the','stars']]];
+  return{name:'Tokenize and Encode',grp:['NLP'],fam:'Text pipeline',probs:'Problem 21',file:'nlp/nlp_intro.py',
+  tex:[R`\text{text}\rightarrow\text{tokens}\rightarrow\text{ids}\rightarrow\text{padded row of length } L`],
+  what:'Models read numbers. Text is lowercased and split, each token is looked up in the vocabulary (unknown words become 1), and the row is padded with 0 to a fixed length so a batch stacks into one tensor.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C,false),si=Math.floor(T/9)%2,[raw,tk]=S[si],tt=T%9,ids=tk.map(t=>vocab[t]??1),row=[...ids,0,0,0,0],L=8,cw=B.s/L;
+   const lab=(s,y)=>txt(g,s,B.ox,y,C.mute,12,'left','middle');
+   lab('text',B.Y(.94));txt(g,raw,B.ox,B.Y(.86),C.ink,16,'left','middle',600);
+   const st=Math.min(3,Math.floor(tt/1.8));
+   if(st>=1){lab('tokens (lowercased, split)',B.Y(.74));tk.forEach((t,i)=>{if(tt-1.8<i*.25)return;const x=B.ox+i*cw*2;g.fillStyle=C.a;g.globalAlpha=.13;rr(g,x,B.Y(.69),cw*1.9,B.s*.08,6);g.fill();g.globalAlpha=1;txt(g,t,x+cw*.95,B.Y(.65),C.ink,13)})}
+   if(st>=2){lab('ids (vocabulary lookup)',B.Y(.53));ids.forEach((v,i)=>{if(tt-3.6<i*.25)return;const x=B.ox+i*cw*2,u=v===1;txt(g,String(v)+(u?' <unk>':''),x+cw*.95,B.Y(.46),u?C.b:C.ink,14,'center','middle',600)})}
+   if(st>=3){lab(`padded to length ${L}`,B.Y(.34));row.forEach((v,i)=>{const x=B.ox+i*cw,pad=i>=ids.length;g.strokeStyle=C.mute;g.lineWidth=1;g.strokeRect(x+2,B.Y(.3),cw-4,B.s*.1);
+     if(pad&&tt-5.4<(i-ids.length)*.2)return;txt(g,String(v),x+cw/2,B.Y(.25),pad?C.mute:C.ink,14,'center','middle',pad?500:600)})}
+   txt(g,"vocab: <pad> 0 · <unk> 1 · the 2",B.ox,B.Y(.1),C.mute,12,'left');txt(g,"stop 3 · don't 4 · music 5",B.ox,B.Y(.03),C.mute,12,'left');
+   return ['raw text','tokenize(text)','encode: look up ids','encode: pad to max_len'][st]+(st>=2?` · [${row.slice(0,st>=3?8:ids.length).join(', ')}]`:'')}}})(),
+
+/* ---------- 22 Sentiment ---------- */
+(()=>{const mx=Math.max(...DG.sent.flatMap(s=>s.c.map(Math.abs)));
+  return{name:'Sentiment Analysis',grp:['NLP'],fam:'Text classification',probs:'Problem 22',file:'nlp/sentiment_analysis.py',
+  tex:[R`p(\text{positive})=\sigma\Big(w^{\top}\tfrac1T\textstyle\sum_t e_{x_t}+b\Big)`],
+  what:'Word scores from the repo’s trained model. Averaging embeddings then one linear layer means each word adds its own push, up (positive) or down (negative), and the total goes through a sigmoid. The first two sentences were in training; the rest were not.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C,false),n=DG.sent.length,s=DG.sent[Math.floor(T/3.8)%n],tt=T%3.8,gr=ease(tt/1),mv=ease((tt-1)/.9);
+   g.font='600 13px Inter,system-ui,sans-serif';let x=B.ox,y=B.Y(.82);const pos=[];s.t.forEach(t=>{const tw=g.measureText(t).width+14;if(x+tw>B.ox+B.s){x=B.ox;y+=B.s*.3}pos.push([x,y,tw]);x+=tw+6});
+   s.t.forEach((t,i)=>{const[x0,y0,tw]=pos[i],c=s.c[i],hh=c/mx*B.s*.11*gr;g.fillStyle=c>=0?C.a:C.b;g.globalAlpha=.16;rr(g,x0,y0-12,tw,24,6);g.fill();g.globalAlpha=1;
+    txt(g,t,x0+tw/2,y0,C.ink,13,'center','middle',600);g.fillStyle=c>=0?C.a:C.b;const by=y0+40;g.fillRect(x0+tw/2-5,hh>=0?by-hh:by,10,Math.abs(hh));
+    g.strokeStyle=C.rule;g.lineWidth=1;g.beginPath();g.moveTo(x0,by);g.lineTo(x0+tw,by);g.stroke()});
+   const my=B.Y(.3),ml=B.ox,mw=B.s;g.fillStyle=C.rule;g.fillRect(ml,my-4,mw,8);const p=lerp(.5,s.p,mv);g.fillStyle=p>=.5?C.a:C.b;g.fillRect(p>=.5?ml+mw/2:ml+mw*p,my-4,Math.abs(p-.5)*mw,8);
+   dot(g,ml+mw*p,my,7,p>=.5?C.a:C.b);txt(g,'negative',ml,my-16,C.mute,12,'left');txt(g,'positive',ml+mw,my-16,C.mute,12,'right');txt(g,'0.5',ml+mw/2,my+16,C.mute,12);
+   return `“${s.t.join(' ')}” → P(positive) = ${s.p.toFixed(3)}`}}})(),
+
+/* ---------- 23 Positional encoding ---------- */
+(()=>{const Np=32,D=32,PE=[];for(let p=0;p<Np;p++){PE.push([]);for(let i=0;i<D;i++){const a=p/Math.pow(1e4,(i-(i%2))/D);PE[p].push(i%2?Math.cos(a):Math.sin(a))}}
+  return{name:'Positional Encoding',grp:['Transformers'],fam:'Position',probs:'Problem 23',file:'transformers/positional_encoding.py',
+  tex:[R`PE_{(pos,\,2i)}=\sin\!\Big(\frac{pos}{10000^{2i/d}}\Big)\qquad PE_{(pos,\,2i+1)}=\cos\!\Big(\frac{pos}{10000^{2i/d}}\Big)`],
+  what:'Each row is the vector added to the token at that position (32 positions × 32 dimensions). Early dimensions oscillate fast and later ones slowly, so every position gets a unique fingerprint, much like the hands of a clock.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C,false),pos=Math.floor(T*2.5)%Np,cw=B.s/D,ch=B.s*.58/Np,y0=B.oy+B.s*.04;
+   for(let p=0;p<Np;p++)for(let i=0;i<D;i++)cell(g,B.ox+i*cw,y0+p*ch,cw+.3,ch+.3,PE[p][i],C,1.05);
+   g.strokeStyle=C.ink;g.lineWidth=2;g.strokeRect(B.ox,y0+pos*ch,B.s,ch);
+   const P=plot(B,0,.74,1,.98,[0,D-1],[-1.15,1.15]);frameP(g,P,C,false);g.strokeStyle=C.b;g.lineWidth=2;g.beginPath();PE[pos].forEach((v,i)=>{i?g.lineTo(P.X(i),P.Y(v)):g.moveTo(P.X(i),P.Y(v))});g.stroke();
+   PE[pos].forEach((v,i)=>dot(g,P.X(i),P.Y(v),2.2,C.b));txt(g,`row for position ${pos}`,P.L,P.T-6,C.ink,12,'left','bottom',600);txt(g,'dimension →',P.R,P.T-6,C.mute,12,'right','bottom');
+   return `position ${pos} · dim 0 = sin(${pos}) = ${fmt(PE[pos][0])} · dim 30 = ${fmt(PE[pos][30])}, barely moving`}}})(),
+
+/* ---------- 24 Self-attention ---------- */
+(()=>{const tk=['the','cat','sat','because','it','was','tired'],A=[[1],[.35,.65],[.15,.55,.3],[.1,.25,.35,.3],[.06,.52,.12,.12,.18],[.05,.15,.1,.1,.4,.2],[.04,.35,.1,.06,.25,.1,.1]],n=7,rt=1.3;
+  return{name:'Self-Attention',grp:['Transformers'],fam:'Attention',probs:'Problem 24',file:'transformers/self_attention.py',
+  tex:[R`\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\Big(\frac{QK^{\top}}{\sqrt{d_k}}+M\Big)V`],
+  what:'Each row is one token (the query) deciding how much to read from every earlier token (the keys); later tokens are masked to −∞, so the grid is lower-triangular. Weights here are illustrative: “it” looks back to “cat”.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C,false),per=n*rt+2,tt=T%per,q=Math.min(n-1,Math.floor(tt/rt)),f=tt>=n*rt?1:ease((tt-q*rt)/(rt*.6)),cw=B.s/n,tx=i=>B.ox+cw*(i+.5),ty=B.oy+B.s*.3,gy=B.oy+B.s*.38,ch=B.s*.6/n;
+   for(let j=0;j<=q;j++){const wv=A[q][j]*f;if(j===q||wv<.02)continue;const x1=tx(q),x2=tx(j),mx=(x1+x2)/2,hgt=Math.min(B.s*.24,Math.abs(x1-x2)*.55);g.strokeStyle=C.b;g.globalAlpha=.25+.75*A[q][j];g.lineWidth=1+9*wv;g.beginPath();g.moveTo(x1,ty-12);g.quadraticCurveTo(mx,ty-12-hgt*1.6,x2,ty-12);g.stroke();g.globalAlpha=1}
+   tk.forEach((t,i)=>txt(g,t,tx(i),ty,i===q?C.b:i>q?C.mute:C.ink,13,'center','middle',i===q?600:500));
+   for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=B.ox+j*cw,y=gy+i*ch;if(j>i){g.fillStyle=C.rule;g.globalAlpha=.6;g.fillRect(x+1,y+1,cw-2,ch-2);g.globalAlpha=1;continue}
+    if(i>q)continue;const v=i===q?A[i][j]*f:A[i][j];g.fillStyle=C.b;g.globalAlpha=.06+.9*v;g.fillRect(x+1,y+1,cw-2,ch-2);g.globalAlpha=1;if(ch>22)txt(g,v.toFixed(2),x+cw/2,y+ch/2,v>.45?C.card:C.ink,12)}
+   g.strokeStyle=C.ink;g.lineWidth=2;g.strokeRect(B.ox,gy+q*ch,cw*(q+1),ch);txt(g,'−∞ (masked)',B.ox+B.s-4,gy+ch*.5,C.mute,12,'right');
+   const top=A[q].indexOf(Math.max(...A[q]));return `query “${tk[q]}” · reads most from “${tk[top]}” (${A[q][top].toFixed(2)})`}}})(),
+
+/* ---------- 25 Multi-head ---------- */
+(()=>{const n=6,H=[i=>Array.from({length:i+1},(_,j)=>i===0?1:j===i-1?.8:j===i?.2:0),i=>Array.from({length:i+1},(_,j)=>i===0?1:j===0?.7:.3/i),i=>Array.from({length:i+1},()=>1/(i+1))],nm=['previous token','first token','average'];
+  return{name:'Multi-Head Attention',grp:['Transformers'],fam:'Attention',probs:'Problem 25',file:'transformers/multi_headed_self_attention.py',
+  tex:[R`\operatorname{MHA}(x)=\operatorname{concat}(\text{head}_1,\dots,\text{head}_h)\,W_O`],
+  what:'Three heads read the same tokens with different attention patterns (illustrative): one looks one step back, one at the start, one averages. Their outputs are concatenated and mixed by one linear layer, W_O.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C,false),i=Math.floor(T/1.2)%n,f=ease((T%1.2)/.8),cols=[C.a,C.b,C.c],ms=B.s*.29,cs=ms/n;
+   H.forEach((fn,hh)=>{const x0=B.ox+hh*(ms+B.s*.065),y0=B.oy+B.s*.04;for(let r=0;r<n;r++)for(let c=0;c<n;c++){const x=x0+c*cs,y=y0+r*cs;if(c>r){g.fillStyle=C.rule;g.globalAlpha=.5;g.fillRect(x+.5,y+.5,cs-1,cs-1);g.globalAlpha=1;continue}
+     g.fillStyle=cols[hh];g.globalAlpha=.06+.9*fn(r)[c];g.fillRect(x+.5,y+.5,cs-1,cs-1);g.globalAlpha=1}
+    g.strokeStyle=C.ink;g.lineWidth=1.6;g.strokeRect(x0,y0+i*cs,cs*(i+1),cs);txt(g,`head ${hh+1}`,x0,y0+ms+12,C.ink,12,'left','middle',600);txt(g,nm[hh],x0,y0+ms+28,C.mute,12,'left');
+    const sx=x0+ms/2,sy=y0+ms+44,cx=B.ox+B.s*.18+hh*B.s*.22,cy=B.oy+B.s*.62;g.fillStyle=cols[hh];rr(g,lerp(sx-B.s*.1,cx,f),lerp(sy,cy,f),B.s*.2,B.s*.05,4);g.fill()});
+   const cy=B.oy+B.s*.62;txt(g,'concat',B.ox,cy+B.s*.025,C.mute,12,'left');
+   arrow(g,B.X(.5),cy+B.s*.07,B.X(.5),cy+B.s*.15,C.mute,1.6);g.strokeStyle=C.ink;g.lineWidth=1.6;rr(g,B.X(.3),cy+B.s*.16,B.s*.4,B.s*.08,6);g.stroke();txt(g,'W_O  (Linear)',B.X(.5),cy+B.s*.2,C.ink,13,'center','middle',600);
+   arrow(g,B.X(.5),cy+B.s*.25,B.X(.5),cy+B.s*.31,C.mute,1.6);g.fillStyle=C.ink;g.globalAlpha=.8*f;rr(g,B.ox+B.s*.18,cy+B.s*.32,B.s*.64,B.s*.045,4);g.fill();g.globalAlpha=1;
+   return `token ${i+1} · 3 heads × 8 dims → concat 24 → W_O → 24`}}})(),
+
+/* ---------- 26 Transformer block ---------- */
+(()=>{const S=[['input x',.94],['LayerNorm',.82],['multi-head attention',.69],['⊕',.57],['LayerNorm',.45],['feed-forward  d → 4d → d',.32],['⊕',.2],['output',.07]],
+  msg=['each token arrives as a d-dimensional vector','LayerNorm: rescale each token to mean 0, std 1','attention: tokens read from earlier tokens','residual: add the untouched input back','LayerNorm again before the second sub-layer','feed-forward: every token alone, d → 4d → d with ReLU','residual: add again; gradients have a straight path through','same shape out, ready for the next block'];
+  return{name:'Transformer Block',grp:['Transformers'],fam:'Architecture',probs:'Problem 26',file:'transformers/transformer_block.py',
+  tex:[R`x\leftarrow x+\operatorname{MHA}\big(\operatorname{LN}_1(x)\big)\qquad x\leftarrow x+\operatorname{FFN}\big(\operatorname{LN}_2(x)\big)`],
+  what:'The pre-norm block GPT-style models stack dozens of times. The token vector (vermilion) goes through each sub-layer while a copy (teal) skips around it on the residual path and is added back at ⊕.',
+  draw(g,w,h,T,C){const B=box(g,w,h,C,false),per=S.length*.9+1,tt=T%per,k=Math.min(S.length-1,Math.floor(tt/.9)),f=ease((tt-k*.9)/.7),mx=B.X(.42),rx=B.X(.86),bw=B.s*.62,bh=B.s*.075,Y=i=>B.Y(S[i][1]);
+   g.strokeStyle=C.mute;g.lineWidth=1.6;g.beginPath();g.moveTo(mx,Y(0));g.lineTo(mx,Y(7));g.stroke();
+   [[0,3],[3,6]].forEach(([a,b])=>{g.strokeStyle=C.a;g.lineWidth=2;g.globalAlpha=.7;g.beginPath();g.moveTo(mx,(Y(a)+Y(a+1))/2);g.lineTo(rx,(Y(a)+Y(a+1))/2);g.lineTo(rx,Y(b));g.lineTo(mx+16,Y(b));g.stroke();g.globalAlpha=1});
+   txt(g,'residual',rx+4,(Y(0)+Y(3))/2,C.a,12,'left','middle',600);
+   S.forEach(([lab],i)=>{const y=Y(i),on=i===k,plus=lab==='⊕',io=i===0||i===7;
+    if(plus){g.fillStyle=on?C.ink:C.card;g.strokeStyle=C.ink;g.lineWidth=1.8;g.beginPath();g.arc(mx,y,13,0,TAU);g.fill();g.stroke();txt(g,'+',mx,y+1,on?C.card:C.ink,16,'center','middle',600);return}
+    if(io){txt(g,lab,mx,y,C.ink,13,'center','middle',600);return}
+    g.fillStyle=on?C.a:C.card;g.strokeStyle=C.a;g.lineWidth=1.6;rr(g,mx-bw/2,y-bh/2,bw,bh,6);g.fill();g.stroke();txt(g,lab,mx,y,on?C.card:C.ink,13,'center','middle',600)});
+   if(k<7){const y=lerp(Y(k),Y(k+1),f);dot(g,mx,y,6,C.b);const a=k<3?0:k<6?3:-1;if(a>=0){const yy=(Y(a)+Y(a+1))/2;const L1=rx-mx,L2=Math.abs(Y(a+3)-yy),tot=L1+L2+(rx-mx-16),d=Math.min(1,(tt-a*.9)/(.9*3))*tot;
+     let px,py;if(d<L1){px=mx+d;py=yy}else if(d<L1+L2){px=rx;py=yy-(d-L1)}else{px=rx-(d-L1-L2);py=Y(a+3)}dot(g,px,py,5,C.a)}}
+   return msg[k]}}})()
+];
+
+/* ---------- page wiring ---------- */
+const SK=["Making a prediction", "Learning from mistakes", "Learning complex patterns", "Keeping training healthy", "Seeing", "Reading", "Understanding context"],SKW=['Turn inputs into a number, a yes/no or a probability.','Measure how wrong the model is, then fix it step by step. Problem 1 is the Gradient Descent card above; problem 6 is Linear Regression.','Stack layers so the model can bend its decision boundary, and let autograd do the calculus.','Spot and prevent training that goes wrong: scale, overfitting, dead units.','Recognize images.','Turn text into numbers that carry meaning.','Let every word look at the others: the core of GPT.'];
+const SKM={"Sigmoid and ReLU": 0, "Softmax": 0, "Single Neuron": 0, "Cross-Entropy Loss": 1, "Training Loop": 1, "Backpropagation": 2, "MLP Solves XOR": 2, "Weight Initialization": 2, "Batch, Layer and RMS Norm": 3, "Training Diagnostics": 3, "Dead ReLU Detector": 3, "Handwritten Digits": 4, "Word Embeddings": 5, "Tokenize and Encode": 5, "Sentiment Analysis": 5, "Positional Encoding": 6, "Self-Attention": 6, "Multi-Head Attention": 6, "Transformer Block": 6};
+A.forEach(a=>{a.sec='c';a.grp=['Classic']});
+const EX={'Gradient Descent':[[SK[1]],'Problem 1','foundations/gradient_descent.py'],'Linear Regression':[[SK[0],SK[1]],'Problems 5, 6','linear-models/linear_regression_*.py']};
+A.forEach(a=>{const e=EX[a.name];if(e){a.grp.push(...e[0]);a.probs=e[1];a.file=e[2]}});RM.forEach(a=>{a.sec='r';a.sk=SKM[a.name];a.grp=[SK[a.sk]]});
+const ALL=[...A,...RM],esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const card=(a,i)=>`<article class="card" id="algo-${i}"><header><h3>${esc(a.name)}</h3><span class="tag">${esc(a.fam)}</span></header>${a.file?`<p class="file">${esc(a.probs)} · <code>${esc(a.file)}</code></p>`:''}<div class="eq"></div><div class="fig"><canvas aria-label="${esc(a.name)} animation" role="img"></canvas></div><p class="ro" aria-live="off"></p><p class="what">${esc(a.what)}</p></article>`;
+const g1=document.getElementById('grid'),g2=document.getElementById('grid2');
+g1.innerHTML=ALL.map((a,i)=>a.sec==='c'?card(a,i):'').join('');g2.innerHTML=SK.map((nm,k)=>`<div class="sk" data-k="${k}"><h3 class="skh"><span>${k+1}</span>${esc(nm)}</h3><p class="sec">${esc(SKW[k])}</p><div class="grid">${ALL.map((a,i)=>a.sec==='r'&&a.sk===k?card(a,i):'').join('')}</div></div>`).join('');
+const cards=ALL.map((a,i)=>{const el=document.getElementById('algo-'+i),eq=el.querySelector('.eq');a.tex.forEach(t=>{const d=document.createElement('div');try{katex.render(t,d,{displayMode:true,throwOnError:false})}catch(e){d.textContent=t}eq.appendChild(d)});
+  const cv=el.querySelector('canvas');return{el,a,cv,g:cv.getContext('2d'),ro:el.querySelector('.ro'),w:0,h:0,vis:false,last:''}});
+const rob=new ResizeObserver(es=>es.forEach(e=>{const k=cards.find(c=>c.cv.parentElement===e.target);if(!k)return;const d=devicePixelRatio||1,w=e.contentRect.width,h=e.contentRect.height;k.w=w;k.h=h;k.cv.width=Math.round(w*d);k.cv.height=Math.round(h*d);k.g.setTransform(d,0,0,d,0,0)}));
+cards.forEach(k=>rob.observe(k.cv.parentElement));
+const iob=new IntersectionObserver(es=>es.forEach(e=>{const k=cards.find(c=>c.el===e.target);if(k)k.vis=e.isIntersecting}));cards.forEach(k=>iob.observe(k.el));
+
+const fams=['All','Classic',...SK],chips=document.getElementById('chips'),count=document.getElementById('count');let fam='All';
+chips.innerHTML=fams.map(f=>`<button data-f="${esc(f)}" aria-pressed="${f==='All'}">${esc(f)}</button>`).join('');
+function filt(){let n=0;cards.forEach(k=>{k.el.hidden=!(fam==='All'||k.a.grp.includes(fam));if(!k.el.hidden)n++});
+  document.getElementById('sec1').hidden=!cards.some(k=>k.a.sec==='c'&&!k.el.hidden);document.getElementById('sec2').hidden=!cards.some(k=>k.a.sec==='r'&&!k.el.hidden);
+  document.querySelectorAll('.sk').forEach(d=>{d.hidden=!d.querySelector('.card:not([hidden])')});
+  count.textContent=`Showing ${n} of ${ALL.length} cards`;[...chips.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===fam)))}
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fam=b.dataset.f;filt()});filt();
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let play=!reduce,T=reduce?6.5:0,spd=1,last=performance.now();
+const pb=document.getElementById('play'),sb=document.getElementById('speed');
+const setPlay=()=>{pb.textContent=play?'Pause':'Play';pb.setAttribute('aria-pressed',String(!play))};setPlay();
+pb.addEventListener('click',()=>{play=!play;setPlay()});
+sb.addEventListener('click',()=>{spd=spd===1?2:spd===2?.5:1;sb.textContent=`Speed ${spd}×`});
+const probe=[...document.querySelectorAll('#probe i')];
+function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(play)T+=dt*spd;
+  const cs=probe.map(p=>getComputedStyle(p).color),C={a:cs[0],b:cs[1],c:cs[2],ink:cs[3],mute:cs[4],rule:cs[5],card:cs[6]};
+  for(const k of cards){if(!k.vis||k.el.hidden||!k.w)continue;k.g.clearRect(0,0,k.w,k.h);let s='';try{s=k.a.draw(k.g,k.w,k.h,T,C)}catch(e){s='';console.error(e)}if(s!==k.last){k.ro.textContent=s;k.last=s}}
+  requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
